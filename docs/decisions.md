@@ -7,6 +7,7 @@ table. Open decisions are in SPEC.md section 13.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-14 | D3 (initial): all four agents use Gemma4 31B (`openai/jwwqblcgkizlhxjjbkcp`). May be revisited, e.g. a different model for the critic. | Worked with tool calling in the team's earlier assignment; passed the live smoke check and three live analyses on 2026-12-14. |
 | 2026-12-14 | Add a GitHub Actions workflow that runs the offline tests on Python 3.11 and 3.12 (`.github/workflows/tests.yml`). | Catches breakage on every push; needs no secrets because the live test skips itself. |
 
 ## Open decisions: interim defaults in use
@@ -15,7 +16,7 @@ table. Open decisions are in SPEC.md section 13.
 |---|---|
 | D1 | Fixture sources only; `providers/live.py` raises NotImplementedError. No scraping. |
 | D2 | Only synthetic events in `data/eval/events.yaml` (SYN01-SYN04). |
-| D3 | Model ids read from `MODEL_NEWS`, `MODEL_FUNDAMENTALS`, `MODEL_WRITER`, `MODEL_CRITIC`; nothing hard-coded. |
+| D3 | Model ids read from `MODEL_NEWS`, `MODEL_FUNDAMENTALS`, `MODEL_WRITER`, `MODEL_CRITIC`; nothing hard-coded. Initial choice recorded above. |
 | D4 | Output language English. |
 | D5 | No M6 item implemented. |
 | D6 | Pattern named "Reflection (generator-critic)". |
@@ -69,8 +70,13 @@ source under `.venv/lib/python3.12/site-packages/`.
   dependency was added.
 - **LiteLLM model string.** `openai/<model-id>` with
   `LEHMUS_API_BASE=https://api.lehmus-ai.oulu.fi/v1`, the format used in the
-  team's earlier assignment configuration. Not yet verified live in this
-  project (needs VPN): run `python -m talossihteeri smoke`.
+  team's earlier assignment configuration. Verified live on 2026-12-14:
+  `smoke` passed (text and tool call), and `analyze` on the three synthetic
+  events (TESTCO-20260113, TESTCO-20260205, TESTCO2-20260217) was approved
+  by the critic in the first round, 6 LLM calls and 20-52 s each. The critic
+  returned the review text and the `exit_loop` call in one response, as
+  the instruction asks. The reject-then-revise path has only been exercised
+  with the fake model so far.
 
 ## Implementation choices within the spec
 
