@@ -22,7 +22,11 @@ Observed on 2026-12-15 with real Helsinki cases: a search with
 `include_domains` often returns allowlisted pages without `published_date`
 and without `raw_content`, although the same pages carry both in an
 unrestricted search. Such results are therefore completed with one extract
-call per search before the checks below; if that fails, they are dropped.
+call per search before the checks below. Some release pages (for example on
+sttinfo.fi) have no date metadata even then, but print the publication
+stamp under the title ("10.12.2026 14:00:00 EET"); as a last resort the
+date is read from such a stamp at the start of the page text
+(`date_from_text`). Anything still undated is dropped.
 
 Tavily's own date filter is not trusted alone: every result is checked here
 again (date inside [start, end], host on the allowlist), and results without
@@ -183,6 +187,32 @@ def parse_published(value: Any) -> dt.date | None:
     return moment.astimezone(_LOCAL_TZ).date()
 
 
+# Publication stamp at the start of a page: a date WITH a time, Finnish
+# (10.12.2026 14:00, 10.12.2026 klo 14.00) or ISO (2026-12-10 14:00,
+# 2026-12-10T14:00). Dates without a time are not used: they are often dates
+# mentioned in the text, not the publication time.
+_STAMP_RE = re.compile(
+    r"\b(?:(\d{1,2})\.(\d{1,2})\.(\d{4})|(\d{4})-(\d{2})-(\d{2}))"
+    r"(?:\s+klo)?[\sT]+([01]?\d|2[0-3])[:.]([0-5]\d)\b"
+)
+STAMP_SEARCH_CHARS = 600
+
+
+def date_from_text(text: str) -> dt.date | None:
+    """Publication date from a stamp in the first STAMP_SEARCH_CHARS
+    characters of a page text, or None. Stamps are taken as Helsinki time."""
+    match = _STAMP_RE.search((text or "")[:STAMP_SEARCH_CHARS])
+    if match is None:
+        return None
+    d, m, y, iy, im, iday = match.group(1, 2, 3, 4, 5, 6)
+    try:
+        if y:
+            return dt.date(int(y), int(m), int(d))
+        return dt.date(int(iy), int(im), int(iday))
+    except ValueError:
+        return None
+
+
 # --- Tavily -------------------------------------------------------------------
 
 
@@ -335,6 +365,10 @@ class TavilyWebSource:
             title = str(raw.get("title") or "").strip() or url
             published_raw = raw.get("published_date")
             published = parse_published(published_raw)
+            if published is None and host_allowed(host_of(url), domains):
+                published = date_from_text(str(raw.get("raw_content") or ""))
+                if published is not None:
+                    raw["_date_source"] = "text"
             reason = None
             if not host_allowed(host_of(url), domains):
                 reason = "domain"

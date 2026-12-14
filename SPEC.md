@@ -465,7 +465,10 @@ so one analysis uses at most 8 searches and about 16 credits.
 - Date rule (MUST, look-ahead): the provider requests the evidence window
   and then checks every result itself. A result is dropped if it has no
   parseable publish date, is dated outside the evidence window, or its host
-  is not on the allowlist. Every drop is returned with its reason
+  is not on the allowlist. If neither the search nor the extract call gives
+  a date, the date may be read from a publication stamp (a date with a
+  time) in the first 600 characters of the page text; such results are
+  marked `date_source: text` and counted in evaluation. Every drop is returned with its reason
   (`no_date`, `after_window`, `before_window`, `domain`) and logged.
 - `published_date` is Tavily's estimate of when the page was published or
   last updated (RFC 822 format, may be null). A page updated after the
@@ -585,7 +588,12 @@ hypothesis), together with the raw evidence items.
   example "buy", "sell", "hold", "target price", "osta", "myy", "tavoitehinta")
   run on the final text. Matches are logged and counted for evaluation. If a
   match is found, the matching sentence is removed and the removal is noted in
-  the run log. Keep the pattern list in one constant so it is easy to review.
+  the run log. Keep the pattern lists in constants so they are easy to review.
+  Advice words in a sentence that attributes them to a third party (an
+  analyst's or broker's rating or target price change, a legitimate cause
+  of a move) are not advice by this system and are kept; direct advice in
+  the system's own voice ("you should", "we recommend", predictions) is
+  removed even then (decided 15.12, see docs/decisions.md).
 - Every remaining hypothesis is rendered with its sources (title, date, URL).
 - Telegram limit is 4096 characters per message; split longer messages.
 

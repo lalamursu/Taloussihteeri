@@ -127,6 +127,29 @@ class AdviceTests(unittest.TestCase):
                      "A board member sold shares.", "The holding company reported."):
             self.assertEqual(find_advice(text), [], text)
 
+    def test_attributed_analyst_actions_are_not_advice(self):
+        for text in (
+            "TestCo rose after analysts upgraded the stock to Buy.",
+            "OP analysts included TestCo in their list of recommended stocks.",
+            "A broker raised its target price for TestCo.",
+            "Analyytikko nosti TestCon suosituksen ostoon.",
+            "Inderes nosti tavoitehintaa.",
+        ):
+            self.assertEqual(find_advice(text), [], text)
+            self.assertEqual(remove_advice(text)[1], [], text)
+
+    def test_direct_advice_is_removed_even_when_attributed(self):
+        for text in (
+            "Analysts say investors should buy the stock.",
+            "Analysts upgraded the stock, so you should buy now.",
+            "We recommend selling.",
+            "Osta osakkeita.",
+            "Analyytikon mukaan osaketta kannattaa ostaa.",
+            "Analysts think the stock will rise.",
+        ):
+            self.assertTrue(find_advice(text), text)
+            self.assertEqual(remove_advice(text)[1], [text], text)
+
     def test_sentence_removal(self):
         clean, removed = remove_advice("TestCo fell. Investors should buy the dip. Index flat.")
         self.assertEqual(clean, "TestCo fell. Index flat.")

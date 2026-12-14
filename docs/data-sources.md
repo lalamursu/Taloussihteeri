@@ -46,10 +46,16 @@ Evidence in order of value for Helsinki stocks:
 | **EODHD News API** | Yes | `from`/`to` per ticker (`s=`), max 31-day window with `direction=1` | JSON | As EODHD above; each request costs 5 calls + 5 per ticker. **Helsinki coverage not confirmed** |
 | Distributors (Cision, Notified/GlobeNewswire) | Company feeds may exist | Unknown | Unknown | Not checked |
 
-Feeds still to check: which CNS feed carries Helsinki company announcements
-(`mainMarketNotices` and `firstNorthNotices` were not read; the feed that was
-read, `nasdaqNordicNews`, carries Nasdaq's own press releases and has no
-issuer field).
+Checked 2026-12-15: the RSS page (subscribe.news.eu.nasdaq.com/rss) lists
+only `mainMarketNotices`, `firstNorthNotices`, `itNotices` and
+`nasdaqNordicNews`. They carry exchange notices (listings of bonds and
+derivatives) and Nasdaq's own news, not issuers' company announcements;
+items have no issuer field; each feed returns the latest 20 items; no
+filter parameters, no history and no terms of use are documented. No public
+CNS feed of Helsinki company announcements was found. Reading releases
+from Nasdaq would therefore mean the undocumented backend of the company
+news pages (not to be used without Nasdaq's permission) or a licensed data
+product. Not done.
 
 ### 2.3 Web search (news and anything else)
 

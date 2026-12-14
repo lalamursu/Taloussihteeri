@@ -149,6 +149,17 @@ class HelperTests(unittest.TestCase):
         self.assertIn("TAVILY_API_KEY", str(ctx.exception))
 
 
+class QueryNameTests(unittest.TestCase):
+    def test_legal_form_is_removed(self):
+        from talossihteeri.instructions import query_name
+        self.assertEqual(query_name("TestCo Oyj"), "TestCo")
+        self.assertEqual(query_name("TestCo Group Oyj"), "TestCo Group")
+        self.assertEqual(query_name("TestCo Abp"), "TestCo")
+        self.assertEqual(query_name("TestCo Corporation"), "TestCo")
+        self.assertEqual(query_name("Oyj"), "Oyj")
+        self.assertEqual(query_name("TestCo"), "TestCo")
+
+
 class TavilySourceTests(unittest.TestCase):
     def setUp(self):
         quiet_logs(self)
@@ -238,6 +249,37 @@ class TavilySourceTests(unittest.TestCase):
             "Old, no text": "before_window",
             "Off-list, undated": "domain",
         })
+
+    def test_date_from_text_stamp(self):
+        source, _ = mock_source(
+            [
+                tavily_result("https://releases.example/r/1", "Stamped release", None,
+                              raw="# TestCo order\n\n12.1.2026 14:00:00 EET | TestCo Oyj | Release\n\n"
+                                  "Mentions 3.1.2026 inside."),
+                tavily_result("https://releases.example/r/2", "Stamped later", None,
+                              raw="# TestCo\n\n2026-01-14T09:00 | Release"),
+                tavily_result("https://releases.example/r/3", "Date without time", None,
+                              raw="# TestCo\n\nOn 12.1.2026 TestCo said..."),
+                tavily_result("https://other.example/x", "Off-list stamped", None,
+                              raw="12.1.2026 14:00 something"),
+            ],
+        )
+        response = self.search(source)
+        self.assertEqual([(r.title, r.published, r.date_source) for r in response.results],
+                         [("Stamped release", dt.date(2026, 1, 12), "text")])
+        reasons = {d.title: d.reason for d in response.dropped}
+        self.assertEqual(reasons, {"Stamped later": "after_window",
+                                   "Date without time": "no_date",
+                                   "Off-list stamped": "domain"})
+
+    def test_date_from_text_rules(self):
+        from talossihteeri.providers.web import date_from_text
+        self.assertEqual(date_from_text("x\n10.12.2026 klo 14.00 y"), dt.date(2026, 12, 10))
+        self.assertEqual(date_from_text("2026-12-10 14:00"), dt.date(2026, 12, 10))
+        self.assertIsNone(date_from_text("on 10.12.2026 the company"))
+        self.assertIsNone(date_from_text("x" * 700 + " 10.12.2026 14:00"))
+        self.assertIsNone(date_from_text("31.2.2026 14:00"))
+        self.assertIsNone(date_from_text(""))
 
     def test_extract_failure_keeps_search_working(self):
         source, seen = mock_source(
@@ -467,6 +509,7 @@ class WebPipelineTests(unittest.TestCase):
         # Company details reach the research instructions.
         from tests.fake_model import system_text
         self.assertIn("TestCo Oyj", system_text(news.requests[0]))
+        self.assertIn('the company name alone: "TestCo"', system_text(news.requests[0]))
         self.assertIn("testco.example", system_text(news.requests[0]))
         # Writer and critic see the full text of the cited result only.
         for model in (writer, critic):

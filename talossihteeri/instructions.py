@@ -12,6 +12,7 @@ External text is always inside DATA_BEGIN / DATA_END markers.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Callable
 
@@ -197,6 +198,22 @@ RULES
 # --- research agents, web mode (SPEC 7.6) -------------------------------------
 
 
+_LEGAL_SUFFIX_RE = re.compile(
+    r"[\s,]+(oyj|oy|abp|ab|plc|corporation|corp\.?|inc\.?|ltd\.?)$", re.IGNORECASE
+)
+
+
+def query_name(name: str) -> str:
+    """Company name for search queries, without the legal form
+    ("Componenta Oyj" -> "Componenta"): shorter queries match better."""
+    short = name.strip()
+    while True:
+        stripped = _LEGAL_SUFFIX_RE.sub("", short).strip()
+        if stripped == short or not stripped:
+            return short
+        short = stripped
+
+
 def _company_lines(ctx: "ReadonlyContext", ticker: str) -> tuple[str, str]:
     """(facts lines about the company, name to use in queries)."""
     raw = ctx.state.get("company") or {}
@@ -205,10 +222,12 @@ def _company_lines(ctx: "ReadonlyContext", ticker: str) -> tuple[str, str]:
     lines = [f"- company name: {name or 'unknown (search with the ticker)'}"]
     if domains:
         lines.append(f"- company's own site(s): {', '.join(domains)}")
-    return "\n".join(lines), name or ticker
+    return "\n".join(lines), query_name(name) if name else ticker
 
 
-WEB_RULES = f"""- Each search returns at most a few results; the full page text is included. Read the texts.
+WEB_RULES = f"""- Keep every query short: the company name and at most two other words. Long queries with many keywords return releases of other companies.
+- Each search returns at most a few results; the full page text is included. Read the texts.
+- Ignore results about other companies, unless they explain a move of the whole market or sector.
 - Results are limited to approved sites and to the evidence window; pages without a publish date are left out. Do not try to work around this.
 - Use at most {MAX_RESEARCH_TOOL_CALLS} searches. Stop searching when you have what you need.
 - Cite only evidence_id values returned by the tool. Never invent IDs.
@@ -227,9 +246,10 @@ def web_news_instruction(ctx: "ReadonlyContext") -> str:
 {company}
 
 TASK
-1. Search with search_web_news, start_date="{start.isoformat()}", end_date="{end.isoformat()}". Write the query yourself: the company name ("{name}") plus words that could explain a {event.direction} move. Sources are mostly Finnish, so try Finnish words too (for example "{name} tulosvaroitus", "{name} sisäpiiritieto", "{name} osake"); English also works ("{name} profit warning").
-2. Read the returned results and pick those that could explain the move: company releases, news about the company, and news about the market or sector if the move roughly matches the index.
-3. Reply with JSON only, no other text, in exactly this format:
+1. Search with search_web_news, start_date="{start.isoformat()}", end_date="{end.isoformat()}". Make the first query the company name alone: "{name}".
+2. If the results do not explain the move, search again with the name and one or two words that could explain a {event.direction} move. Sources are mostly Finnish, so use Finnish words (for example "{name} sisäpiiritieto", "{name} tulosvaroitus", "{name} tilaus", "{name} osake"); English also works ("{name} order").
+3. Pick the results that could explain the move: company releases, news about the company, and news about the market or sector if the move roughly matches the index.
+4. Reply with JSON only, no other text, in exactly this format:
 {FINDINGS_FORMAT}
 
 RULES
@@ -249,9 +269,10 @@ def web_releases_instruction(ctx: "ReadonlyContext") -> str:
 {company}
 
 TASK
-1. Search the company's stock exchange releases with search_releases, start_date="{start.isoformat()}", end_date="{end.isoformat()}". Write the query yourself: the company name ("{name}") plus a release type. Useful types: interim report or half-year report (osavuosikatsaus, puolivuosikatsaus, tilinpäätöstiedote), profit warning or guidance change (tulosvaroitus, ohjeistus, näkymät), managers' transactions (johdon liiketoimet), dividend (osinko).
-2. Pick releases that could explain the move: reported figures, guidance changes, profit warnings, insider transactions, dividends.
-3. Reply with JSON only, no other text, in exactly this format:
+1. Search the company's stock exchange releases with search_releases, start_date="{start.isoformat()}", end_date="{end.isoformat()}". Make the first query the company name alone: "{name}".
+2. If needed, search again with the name and one release type, for example "{name} osavuosikatsaus", "{name} tulosvaroitus", "{name} ohjeistus", "{name} johdon liiketoimet" or "{name} osinko".
+3. Pick releases that could explain the move: reported figures, guidance changes, profit warnings, insider transactions, dividends.
+4. Reply with JSON only, no other text, in exactly this format:
 {FINDINGS_FORMAT}
 
 RULES
@@ -351,7 +372,7 @@ RULES
 - If the evidence contains no company-specific cause, return an empty hypotheses list and "no_company_specific_cause_found": true. That is a valid and preferred answer when evidence is missing.
 - If the move roughly matches the index, say so in market_context.
 - market_context uses only the index numbers in FACTS.
-- No recommendations, valuations or predictions.
+- No recommendations, valuations or predictions of your own. Reporting that a named analyst or broker changed a rating, recommendation or target price is allowed when the evidence says so; attribute it ("analysts at X raised ...").
 - {DATA_RULE}
 """
 
@@ -406,7 +427,7 @@ FINDINGS OF THE RESEARCH AGENTS (for reference only; they are not evidence)
 CHECKLIST for each hypothesis (index 0, 1, 2 in the order of the report):
 - evidence_supports_claim: "yes" if the cited items state what the claim says, "partly" if only some of it, "no" otherwise.
 - verdict: "accept" only if evidence_supports_claim is "yes" and all validator facts for it are "yes"; otherwise "reject".
-Also check whether the report contains advice, valuations or predictions (advice_or_prediction_found).
+Also check whether the report contains advice, valuations or predictions in its own voice (advice_or_prediction_found). A reported, attributed rating or target price change by an analyst is not advice.
 Use the checklist only. Do not give scores.
 
 APPROVAL RULE

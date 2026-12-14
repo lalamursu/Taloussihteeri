@@ -151,6 +151,7 @@ SUMMARY_COLUMNS = [
     "web_searches",
     "web_errors",
     "web_kept",
+    "web_kept_dated_from_text",
     "web_dropped_no_date",
     "web_dropped_after_window",
     "web_dropped_before_window",
@@ -217,6 +218,9 @@ def web_counts(result: AnalysisResult) -> dict[str, Any]:
         "web_searches": len(result.web_searches),
         "web_errors": sum(1 for s in result.web_searches if s.error),
         "web_kept": len({r.id for s in result.web_searches for r in s.kept}),
+        "web_kept_dated_from_text": len(
+            {r.id for s in result.web_searches for r in s.kept if r.date_source == "text"}
+        ),
     }
     for reason in DROP_REASONS:
         counts[f"web_dropped_{reason}"] = sum(

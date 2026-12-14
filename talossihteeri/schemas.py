@@ -98,8 +98,9 @@ class WebResult(BaseModel):
     source: str
     snippet: str = ""
     text: str = ""
-    # Where the publish date came from: the search result or an extract call.
-    date_source: Literal["search", "extract"] = "search"
+    # Where the publish date came from: the search result, an extract call,
+    # or a publication stamp at the start of the page text (SPEC 7.6).
+    date_source: Literal["search", "extract", "text"] = "search"
 
 
 DropReason = Literal["no_date", "after_window", "before_window", "domain"]
