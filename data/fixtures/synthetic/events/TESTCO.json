@@ -1,0 +1,30 @@
+[
+  {
+    "id": "e1",
+    "date": "2026-01-13",
+    "type": "profit_warning",
+    "description": "Fictional test item. Operating profit outlook for fiscal year 2025 lowered.",
+    "url": "https://example.com/testco/releases/profit-warning-2025"
+  },
+  {
+    "id": "e3",
+    "date": "2026-01-20",
+    "type": "insider_buy",
+    "description": "Fictional test item. A board member bought a small number of shares.",
+    "url": null
+  },
+  {
+    "id": "e2",
+    "date": "2026-02-05",
+    "type": "earnings",
+    "description": "Fictional test item. Q4 2025 financial statements released.",
+    "url": "https://example.com/testco/releases/q4-2025"
+  },
+  {
+    "id": "e4",
+    "date": "2026-02-05",
+    "type": "dividend",
+    "description": "Fictional test item. Board proposes a dividend of 0.10 EUR per share.",
+    "url": "https://example.com/testco/releases/q4-2025"
+  }
+]

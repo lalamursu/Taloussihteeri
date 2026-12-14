@@ -1,0 +1,11 @@
+# Example watchlist using the fictional synthetic tickers (SPEC 6.2, 7.5).
+# Copy to config/watchlist.yaml and edit for your own use.
+defaults:
+  index: TESTIDX
+  threshold_pct: 5.0
+  window_days: 1        # trading days
+items:
+  - ticker: TESTCO
+    threshold_pct: 4.0
+    window_days: 2
+  - ticker: TESTCO2     # uses defaults

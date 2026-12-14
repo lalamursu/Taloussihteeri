@@ -1,0 +1,70 @@
+# Evaluation events (SPEC 14.1).
+#
+# Rules:
+# - Labels (cause_category, expected_cause) MUST be written and committed
+#   before the system is run on an event.
+# - Real events (6-10, decision D2) go into the fixture set "real"
+#   (data/fixtures/real/). Prefer recent events.
+# - cause_category: company_news | earnings | guidance | profit_warning |
+#   insider | market_wide | unknown
+# - fixture_set: directory under data/fixtures/ holding the event's data
+#   (default "real").
+#
+# The synthetic events below test the evaluation pipeline only. Their
+# "labels" follow from how the fictional data was built, not from a human.
+
+- id: SYN01
+  ticker: TESTCO
+  index: TESTIDX
+  window_start: 2026-01-12
+  window_end: 2026-01-13
+  threshold_pct: 4.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: profit_warning
+  expected_cause: "Fictional TestCo profit warning released on the day of the fall."
+  labelled_by: "synthetic-fixture"
+  labelled_on: 2026-12-13
+  fixture_set: synthetic
+
+- id: SYN02
+  ticker: TESTCO
+  index: TESTIDX
+  window_start: 2026-02-04
+  window_end: 2026-02-05
+  threshold_pct: 4.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: earnings
+  expected_cause: "Fictional Q4 result above expectations."
+  labelled_by: "synthetic-fixture"
+  labelled_on: 2026-12-13
+  fixture_set: synthetic
+
+- id: SYN03
+  ticker: TESTCO2
+  index: TESTIDX
+  window_start: 2026-02-16
+  window_end: 2026-02-17
+  threshold_pct: 5.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: market_wide
+  expected_cause: "Broad fictional market decline; no company-specific cause."
+  labelled_by: "synthetic-fixture"
+  labelled_on: 2026-12-13
+  fixture_set: synthetic
+
+- id: SYN04
+  ticker: TESTCO
+  index: TESTIDX
+  window_start: 2026-01-27
+  window_end: 2026-01-28
+  threshold_pct: 4.0
+  window_days: 1
+  expected_trigger: false
+  cause_category: unknown
+  expected_cause: "Control period: no threshold-crossing move."
+  labelled_by: "synthetic-fixture"
+  labelled_on: 2026-12-13
+  fixture_set: synthetic

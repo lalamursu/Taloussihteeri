@@ -1,0 +1,20 @@
+[
+  {
+    "period_end": "2025-09-30",
+    "report_date": "2025-10-23",
+    "currency": "EUR",
+    "revenue": 120.5,
+    "operating_profit": 9.8,
+    "eps": 0.21,
+    "guidance_note": "Fictional test item. Outlook for 2025 unchanged."
+  },
+  {
+    "period_end": "2025-12-31",
+    "report_date": "2026-02-05",
+    "currency": "EUR",
+    "revenue": 131.2,
+    "operating_profit": 11.4,
+    "eps": 0.25,
+    "guidance_note": "Fictional test item. Outlook for 2026: revenue expected to grow."
+  }
+]

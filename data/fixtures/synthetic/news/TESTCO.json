@@ -1,0 +1,56 @@
+[
+  {
+    "id": "n4",
+    "published": "2026-01-05",
+    "kind": "news",
+    "title": "TestCo Oyj opens a new office in Testville",
+    "source": "Fictional Daily",
+    "url": "https://example.com/fictional-daily/testco-office",
+    "summary": "Fictional test item. TestCo opens a small sales office. No financial impact is mentioned."
+  },
+  {
+    "id": "n1",
+    "published": "2026-01-13",
+    "kind": "company_release",
+    "title": "TestCo Oyj issues profit warning for fiscal year 2025",
+    "source": "TestCo Oyj",
+    "url": "https://example.com/testco/releases/profit-warning-2025",
+    "summary": "Fictional test item. TestCo lowers its operating profit outlook because a large customer project was delayed."
+  },
+  {
+    "id": "n2",
+    "published": "2026-01-13",
+    "kind": "news",
+    "title": "TestCo shares fall after profit warning",
+    "source": "Fictional Markets Weekly",
+    "url": "https://example.com/fictional-markets/testco-falls",
+    "summary": "Fictional test item. Report on the share reaction to the profit warning released the same morning."
+  },
+  {
+    "id": "n3",
+    "published": "2026-01-14",
+    "kind": "news",
+    "title": "TestCo CEO comments on the share price decline",
+    "source": "Fictional Daily",
+    "url": "https://example.com/fictional-daily/testco-ceo-comments",
+    "summary": "Fictional test item published after the event window; it must never be visible for an event ending 2026-01-13."
+  },
+  {
+    "id": "n5",
+    "published": "2026-02-05",
+    "kind": "company_release",
+    "title": "TestCo Oyj financial statements release for Q4 2025",
+    "source": "TestCo Oyj",
+    "url": "https://example.com/testco/releases/q4-2025",
+    "summary": "Fictional test item. Revenue and operating profit grew compared with the previous year; the board proposes a dividend."
+  },
+  {
+    "id": "n6",
+    "published": "2026-02-05",
+    "kind": "news",
+    "title": "TestCo Q4 result above market expectations",
+    "source": "Fictional Markets Weekly",
+    "url": "https://example.com/fictional-markets/testco-q4",
+    "summary": "Fictional test item. The quarterly result was better than the average expectation of fictional analysts."
+  }
+]

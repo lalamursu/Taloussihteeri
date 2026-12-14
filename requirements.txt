@@ -1,0 +1,10 @@
+# Agent framework (R1). Version verified against the installed source.
+google-adk==2.14.1
+# Model access to Lehmus AI through its OpenAI-compatible endpoint.
+litellm==1.109.1
+# The packages below are already transitive dependencies of google-adk and
+# litellm. They are pinned here because this project imports them directly.
+pydantic==2.14.4
+PyYAML==6.0.4
+httpx==0.29.0
+python-dotenv==1.2.4
