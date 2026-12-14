@@ -19,6 +19,7 @@ from pathlib import Path
 
 from talossihteeri.config import (
     DEFAULT_FIXTURES_DIR,
+    DEFAULT_WEB_DOMAINS,
     PROJECT_ROOT,
     ConfigError,
     load_settings,
@@ -59,6 +60,22 @@ def _add_scan_args(p: argparse.ArgumentParser) -> None:
     p.add_argument("--to", dest="date_to", type=_date, help="replay range end")
 
 
+def _add_evidence_args(p: argparse.ArgumentParser) -> None:
+    p.add_argument(
+        "--evidence",
+        choices=["fixture", "web"],
+        default="fixture",
+        help="where the research agents get evidence: stored fixtures "
+        "(default, offline) or web search (Tavily, needs TAVILY_API_KEY)",
+    )
+    p.add_argument(
+        "--domains",
+        type=Path,
+        default=DEFAULT_WEB_DOMAINS,
+        help="domain allowlist for --evidence web (default: config/web_domains.yaml)",
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m talossihteeri",
@@ -88,6 +105,7 @@ def build_parser() -> argparse.ArgumentParser:
         default=[],
         help="extra delivery channel; stdout is always used (repeatable)",
     )
+    _add_evidence_args(p_an)
 
     p_ev = sub.add_parser("eval", help="run the evaluation event set")
     p_ev.add_argument("--events", type=Path, default=DEFAULT_EVAL_EVENTS)
@@ -99,6 +117,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_ev.add_argument("--fixture-set", help="only events of this fixture set (e.g. synthetic)")
     p_ev.add_argument("--ids", nargs="+", help="only these evaluation ids")
+    _add_evidence_args(p_ev)
 
     sub.add_parser("smoke", help="live check of every configured Lehmus model")
     return parser
@@ -112,10 +131,16 @@ def _setup_logging(level: str) -> None:
     )
     # httpx logs full request URLs at INFO level; the Telegram URL contains
     # the bot token. Keep third-party loggers quiet.
-    for name in ("httpx", "httpcore", "LiteLLM", "litellm", "google_adk", "google_genai"):
+    for name in ("httpx", "httpcore", "LiteLLM", "litellm", "google_genai"):
         logging.getLogger(name).setLevel(
             max(logging.WARNING, getattr(logging, level))
         )
+    # ADK logs a full traceback at ERROR level when a model call fails, even
+    # though the pipeline catches the error and reports it in one line
+    # (SPEC 9.5: no traceback spam). Show ADK's own logs only with DEBUG.
+    logging.getLogger("google_adk").setLevel(
+        logging.DEBUG if level == "DEBUG" else logging.CRITICAL
+    )
 
 
 def _resolve_watchlist(path: Path | None) -> Path:
@@ -146,11 +171,11 @@ def _scan(args: argparse.Namespace, settings):
         date_from=args.date_from,
         date_to=args.date_to,
     )
-    return events, sources
+    return events, sources, watchlist
 
 
 def cmd_scan(args: argparse.Namespace, settings) -> int:
-    events, _ = _scan(args, settings)
+    events, _, _ = _scan(args, settings)
     if args.json:
         for e in events:
             print(e.model_dump_json())
@@ -182,7 +207,16 @@ def cmd_analyze(args: argparse.Namespace, settings) -> int:
             "Telegram delivery is not configured: set TELEGRAM_BOT_TOKEN and "
             "TELEGRAM_CHAT_ID in .env"
         )
-    events, sources = _scan(args, settings)
+    events, sources, watchlist = _scan(args, settings)
+    if args.evidence == "web":
+        from talossihteeri.providers.web import company_from, make_web_search
+
+        # Built before any LLM call so a missing key fails early.
+        sources.web = make_web_search(
+            settings,
+            {i.ticker: company_from(i.name, i.domains) for i in watchlist.items},
+            args.domains,
+        )
     if args.event_id:
         events = [e for e in events if e.event_id == args.event_id]
         if not events:
@@ -223,7 +257,13 @@ def cmd_eval(args: argparse.Namespace, settings) -> int:
         print("No evaluation events selected.")
         return EXIT_USAGE
     out_dir = asyncio.run(
-        run_eval(events, settings=settings, fixtures_root=args.fixtures_root)
+        run_eval(
+            events,
+            settings=settings,
+            fixtures_root=args.fixtures_root,
+            evidence=args.evidence,
+            domains_path=args.domains,
+        )
     )
     print(f"Evaluation written to {out_dir}")
     print((out_dir / "summary.csv").read_text(encoding="utf-8"))

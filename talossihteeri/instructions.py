@@ -24,7 +24,7 @@ from talossihteeri.evidence import (
     strip_markers,
 )
 from talossihteeri.schemas import CriticOutput, Event, WriterOutput
-from talossihteeri.validation import facts_for_critic
+from talossihteeri.validation import facts_for_critic, parse_findings
 
 if TYPE_CHECKING:
     from google.adk.agents.readonly_context import ReadonlyContext
@@ -194,7 +194,94 @@ RULES
 """
 
 
+# --- research agents, web mode (SPEC 7.6) -------------------------------------
+
+
+def _company_lines(ctx: "ReadonlyContext", ticker: str) -> tuple[str, str]:
+    """(facts lines about the company, name to use in queries)."""
+    raw = ctx.state.get("company") or {}
+    name = raw.get("name") if isinstance(raw, dict) else None
+    domains = raw.get("domains") if isinstance(raw, dict) else None
+    lines = [f"- company name: {name or 'unknown (search with the ticker)'}"]
+    if domains:
+        lines.append(f"- company's own site(s): {', '.join(domains)}")
+    return "\n".join(lines), name or ticker
+
+
+WEB_RULES = f"""- Each search returns at most a few results; the full page text is included. Read the texts.
+- Results are limited to approved sites and to the evidence window; pages without a publish date are left out. Do not try to work around this.
+- Use at most {MAX_RESEARCH_TOOL_CALLS} searches. Stop searching when you have what you need.
+- Cite only evidence_id values returned by the tool. Never invent IDs.
+- If no result is relevant, return an empty findings list and "nothing_found": true. That is a valid result.
+- Each note states what the result says, in one sentence. Do not speculate beyond the results and do not calculate anything."""
+
+
+def web_news_instruction(ctx: "ReadonlyContext") -> str:
+    event = _event_from_state(ctx)
+    start, end = evidence_window(event)
+    company, name = _company_lines(ctx, event.ticker)
+    return f"""You are news_agent, a research agent in a system that explains why a watched stock moved. The stock is listed on Nasdaq Helsinki.
+{NON_GOALS}
+
+{event_facts(event)}
+{company}
+
+TASK
+1. Search with search_web_news, start_date="{start.isoformat()}", end_date="{end.isoformat()}". Write the query yourself: the company name ("{name}") plus words that could explain a {event.direction} move. Sources are mostly Finnish, so try Finnish words too (for example "{name} tulosvaroitus", "{name} sisäpiiritieto", "{name} osake"); English also works ("{name} profit warning").
+2. Read the returned results and pick those that could explain the move: company releases, news about the company, and news about the market or sector if the move roughly matches the index.
+3. Reply with JSON only, no other text, in exactly this format:
+{FINDINGS_FORMAT}
+
+RULES
+{WEB_RULES}
+- {DATA_RULE}
+"""
+
+
+def web_releases_instruction(ctx: "ReadonlyContext") -> str:
+    event = _event_from_state(ctx)
+    start, end = evidence_window(event)
+    company, name = _company_lines(ctx, event.ticker)
+    return f"""You are fundamentals_agent, a research agent in a system that explains why a watched stock moved. The stock is listed on Nasdaq Helsinki.
+{NON_GOALS}
+
+{event_facts(event)}
+{company}
+
+TASK
+1. Search the company's stock exchange releases with search_releases, start_date="{start.isoformat()}", end_date="{end.isoformat()}". Write the query yourself: the company name ("{name}") plus a release type. Useful types: interim report or half-year report (osavuosikatsaus, puolivuosikatsaus, tilinpäätöstiedote), profit warning or guidance change (tulosvaroitus, ohjeistus, näkymät), managers' transactions (johdon liiketoimet), dividend (osinko).
+2. Pick releases that could explain the move: reported figures, guidance changes, profit warnings, insider transactions, dividends.
+3. Reply with JSON only, no other text, in exactly this format:
+{FINDINGS_FORMAT}
+
+RULES
+{WEB_RULES}
+- Quote figures only as the release states them. No own calculations and no valuation.
+- {DATA_RULE}
+"""
+
+
 # --- writer and critic ---------------------------------------------------------
+
+
+def _findings_ids(ctx: "ReadonlyContext", registry: "Registry") -> set[str]:
+    """Evidence IDs cited in the research findings (their full texts are shown
+    to the writer and critic; other web results only in brief)."""
+    ids: set[str] = set()
+    for spec in registry:
+        raw = ctx.state.get(spec.output_key)
+        if not raw:
+            continue
+        findings, _ = parse_findings(str(raw))
+        if findings:
+            ids.update(f.evidence_id for f in findings.findings)
+    return ids
+
+
+def _report_ids(output: "WriterOutput | None") -> set[str]:
+    if output is None or output.report is None:
+        return set()
+    return {i for h in output.report.hypotheses for i in h.evidence_ids}
 
 
 def _findings_block(ctx: "ReadonlyContext", registry: "Registry") -> str:
@@ -211,6 +298,9 @@ def _findings_block(ctx: "ReadonlyContext", registry: "Registry") -> str:
 def make_writer_instruction(run: RunState) -> InstructionProvider:
     def writer_instruction(ctx: "ReadonlyContext") -> str:
         event = run.event
+        full_ids = _findings_ids(ctx, run.registry) | _report_ids(
+            run.writer_outputs[-1] if run.writer_outputs else None
+        )
         revision = ""
         if run.writer_outputs:
             previous = run.writer_outputs[-1]
@@ -248,7 +338,7 @@ FINDINGS OF THE RESEARCH AGENTS
 {_findings_block(ctx, run.registry)}
 
 RAW EVIDENCE ITEMS (the only valid sources)
-{run.store.render_for_prompt()}
+{run.store.render_for_prompt(full_ids)}
 {revision}
 OUTPUT
 Reply with JSON only, no other text, in exactly this format:
@@ -271,6 +361,9 @@ RULES
 def make_critic_instruction(run: RunState) -> InstructionProvider:
     def critic_instruction(ctx: "ReadonlyContext") -> str:
         event = run.event
+        full_ids = _findings_ids(ctx, run.registry) | _report_ids(
+            run.writer_outputs[-1] if run.writer_outputs else None
+        )
         if run.writer_outputs:
             current = run.writer_outputs[-1]
             report_text = (
@@ -305,7 +398,7 @@ VALIDATOR FACTS (computed by Python, trust them)
 {facts}
 
 RAW EVIDENCE ITEMS (judge every claim against these)
-{run.store.render_for_prompt()}
+{run.store.render_for_prompt(full_ids)}
 
 FINDINGS OF THE RESEARCH AGENTS (for reference only; they are not evidence)
 {_findings_block(ctx, run.registry)}

@@ -62,6 +62,10 @@ class WatchItem(BaseModel):
     index: str | None
     threshold_pct: float
     window_days: int
+    # Optional, for web search (SPEC 6.2, 7.6): company name used in queries
+    # and the company's own site(s), added to the domain allowlist.
+    name: str | None = None
+    domains: list[str] = Field(default_factory=list)
 
 
 class Watchlist(BaseModel):
@@ -79,6 +83,50 @@ class Event(BaseModel):
     relative_pct: float | None
     direction: Literal["up", "down"]
     threshold_pct: float
+
+
+# --- Web search (SPEC 7.6) --------------------------------------------------
+
+
+class WebResult(BaseModel):
+    """One kept web search result. `text` is the full page text."""
+
+    id: str
+    url: str
+    title: str
+    published: dt.date
+    source: str
+    snippet: str = ""
+    text: str = ""
+    # Where the publish date came from: the search result or an extract call.
+    date_source: Literal["search", "extract"] = "search"
+
+
+DropReason = Literal["no_date", "after_window", "before_window", "domain"]
+
+
+class DroppedResult(BaseModel):
+    url: str
+    title: str
+    published: str | None = None
+    reason: DropReason
+
+
+class WebSearchResponse(BaseModel):
+    results: list[WebResult] = Field(default_factory=list)
+    dropped: list[DroppedResult] = Field(default_factory=list)
+
+
+class WebSearchRecord(BaseModel):
+    """One web search made by a tool during a run (for logs and evaluation)."""
+
+    tool: str
+    query: str
+    start: dt.date
+    end: dt.date
+    kept: list[WebResult] = Field(default_factory=list)
+    dropped: list[DroppedResult] = Field(default_factory=list)
+    error: str | None = None
 
 
 # --- Evidence (SPEC 8.3) ----------------------------------------------------
@@ -213,3 +261,6 @@ class AnalysisResult(BaseModel):
     advice_matches: list[str] = Field(default_factory=list)
     run_dir: str | None = None
     error: str | None = None
+    # "fixture" or "web" (SPEC 7.6); web searches made during the run.
+    evidence_mode: Literal["fixture", "web"] = "fixture"
+    web_searches: list[WebSearchRecord] = Field(default_factory=list)

@@ -11,10 +11,16 @@ its `end` / `as_of` date.
 from __future__ import annotations
 
 import datetime as dt
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol, runtime_checkable
 
-from talossihteeri.schemas import CorporateEvent, NewsItem, PricePoint, QuarterFigures
+from talossihteeri.schemas import (
+    CorporateEvent,
+    NewsItem,
+    PricePoint,
+    QuarterFigures,
+    WebSearchResponse,
+)
 
 
 class DataSourceError(Exception):
@@ -50,10 +56,58 @@ class FundamentalsSource(Protocol):
         ...
 
 
+@runtime_checkable
+class WebSearchSource(Protocol):
+    async def search(
+        self, query: str, start: dt.date, end: dt.date, domains: list[str]
+    ) -> WebSearchResponse:
+        """Results published in [start, end] on the given domains.
+
+        Results without a parseable publish date, outside [start, end] or
+        on other domains are returned in `dropped` with the reason, never in
+        `results` (look-ahead rule). Raises DataSourceError on failure.
+        """
+        ...
+
+
+@dataclass(frozen=True)
+class Company:
+    """What web search needs to know about a watched company (SPEC 6.2)."""
+
+    name: str | None = None
+    domains: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class DomainAllowlist:
+    """Domains web search may return (SPEC 7.6, config/web_domains.yaml)."""
+
+    news: tuple[str, ...] = ()
+    releases: tuple[str, ...] = ()
+
+
+@dataclass
+class WebSearch:
+    """Everything the web tools need: the source, the allowlist and the
+    company details per ticker."""
+
+    source: WebSearchSource
+    allowlist: DomainAllowlist
+    companies: dict[str, Company] = field(default_factory=dict)
+
+    def company(self, ticker: str) -> Company:
+        return self.companies.get(ticker, Company())
+
+
 @dataclass
 class Sources:
-    """One implementation per protocol. Adding a domain adds a field here."""
+    """One implementation per protocol. Adding a domain adds a field here.
+
+    When `web` is set, the research agents use the web tools (SPEC 7.6)
+    instead of the news and fundamentals sources.
+    """
 
     prices: PriceSource
     news: NewsSource
     fundamentals: FundamentalsSource
+    web: WebSearch | None = None

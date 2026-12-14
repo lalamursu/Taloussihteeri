@@ -19,8 +19,12 @@ sections 1-11.
 - The output is a best guess of the causes of a move that has already
   happened. It is not investment advice: no recommendations, target prices,
   valuations or predictions.
+- The agents find the evidence themselves with web search (RAG): Tavily,
+  restricted to Finnish financial media and release sites and to the
+  evidence window. Hand-collected data is used only as evaluation ground
+  truth.
 - Out of scope: macroeconomic and peer analysis, email, asset classes other
-  than stocks, running as a server, live data (open decision D1).
+  than stocks, running as a server, a live price source.
 
 ## Section 2: running the system and data
 
@@ -30,8 +34,13 @@ sections 1-11.
   tickers TESTCO, TESTCO2, index TESTIDX; prices, news, quarterly figures,
   corporate events) and `config/watchlist.example.yaml`. It lets the whole
   system run offline from any data source.
-- Real fixtures (team-collected) go into `data/fixtures/real/`; only title,
-  date, source, URL and a short team-written summary are stored (copyright).
+- Real data: Nasdaq Helsinki prices in `data/fixtures/real/prices/`
+  (trigger input; the team checked that Nasdaq's terms allow publishing
+  them). The hand-found key evidence per event (title, date, URL only) is in
+  `data/eval/events.yaml` and is never given to the agents.
+- Web search: Tavily Search API (`TAVILY_API_KEY`), allowlist in
+  `config/web_domains.yaml`. Page texts are read at run time and kept only
+  in `runs/` (git-ignored).
 - LLM access: Lehmus AI (OpenAI-compatible) through LiteLLM; needs the
   university network or VPN.
 
@@ -71,8 +80,16 @@ sections 1-11.
 
 ## Tools
 
-- `search_news`, `get_financials`, `get_corporate_events` (read-only function
-  tools over the data sources), `exit_loop` (ADK built-in).
+- Web mode (real events): `search_web_news` (news_agent) and
+  `search_releases` (fundamentals_agent), async function tools over the
+  Tavily Search API. The agent writes the query; the tool fixes the date
+  range to the evidence window and the sites to the allowlist, checks each
+  result's publish date again (Tavily's date is an estimate of publication
+  or last update) and drops undated, out-of-window and off-list results
+  before the agent sees them. Kept results come with the full page text.
+- Offline mode (tests, demo): `search_news`, `get_financials`,
+  `get_corporate_events` (read-only function tools over the fixture files).
+- `exit_loop` (ADK built-in).
 - Tools clamp dates to the evidence window [window_start - 3 days,
   window_end], register every returned item under an evidence ID
   `<kind>:<TICKER>:<key>`, return errors as data, and allow at most 4 calls
@@ -84,14 +101,29 @@ sections 1-11.
   open decision D2; labels must be committed before the system is run on them.
   Currently only synthetic events SYN01-SYN04 (profit warning, earnings,
   market-wide move, control period).
+- Real events are run once each with web search. Each has `key_evidence`
+  (the release or article that shows the cause, found by hand). The metric
+  "key evidence found" (yes / dropped / no, automatic URL or title match,
+  confirmed by humans in `labels.csv`) separates search failures from
+  reasoning failures without a second set of runs; "key evidence cited"
+  shows whether the delivered report used it.
 - Automatic metrics (`summary.csv`): trigger correctness, evidence validity of
   delivered hypotheses (and before dropping), advice-pattern matches before
-  removal, approval and approval round, LLM calls and wall-clock time.
+  removal, approval and approval round, LLM calls and wall-clock time; in
+  web mode also searches, results kept and dropped per reason (no date,
+  after window, before window, off-list site), key evidence found and cited.
 - Human metric (`labels.csv`): cause identified yes / partly / no with a note.
+- First live check on a real event (2026-12-15, Tokmanni profit warning
+  on 2026-11-05, case 1 of the team's list; not yet the labelled evaluation):
+  the agents found the release on Cision and Inderes and news on HS and
+  Iltalehti by themselves and named the guidance cut and its reasons; the
+  critic approved in round 1; 6 LLM calls, 2 searches, 52 s.
 - Results on real events: to be added after the evaluation run (DoD item).
-- Offline test status: `python -m unittest discover -s tests -t .` runs 102
+- Offline test status: `python -m unittest discover -s tests -t .` runs 130
   tests (1 live test skipped without `LEHMUS_API_KEY`), all passing on
-  2026-12-13. The scripted fake model runs the real ADK agent tree end to end
+  2026-12-15. Web search is tested with a mocked HTTP transport and a fake
+  search source, including an end-to-end run in which a result dated after
+  the window never reaches any model. The scripted fake model runs the real ADK agent tree end to end
   for approve-on-first-round, reject-then-revise, max-iterations, LLM call
   cap and timeout cases.
 
@@ -99,14 +131,14 @@ sections 1-11.
 
 | Risk | Mitigation in the code |
 |---|---|
-| Prompt injection via news text | External text sits between `<<<BEGIN EXTERNAL DATA ...>>>` / `<<<END EXTERNAL DATA>>>` markers (markers stripped from the data itself) and is labelled as data in every instruction; tools are read-only; the critic checks claims against raw evidence; uncited or invalid claims are dropped. |
+| Prompt injection via news and web text | Web results only from allowlisted sites; agents cannot open URLs of their own choosing. External text sits between `<<<BEGIN EXTERNAL DATA ...>>>` / `<<<END EXTERNAL DATA>>>` markers (markers stripped from the data itself) and is labelled as data in every instruction; tools are read-only; the critic checks claims against raw evidence; uncited or invalid claims are dropped. |
 | Investment advice | Non-goal in every instruction; the critic checks it; a deterministic pattern list (English and Finnish) removes matching sentences and counts them for the evaluation. |
 | Hallucinated causes | Mandatory evidence IDs; deterministic check that IDs exist and dates fall in the window; critic review; rejected and invalid hypotheses are dropped; "UNVERIFIED" prefix when the critic did not approve. |
-| Look-ahead in evaluation | Every data source filters by `end` / `as_of`; tools clamp to the window; tested. |
-| Leaked secrets | `.env` git-ignored; `.env.example` placeholders only; secrets redacted from run logs and artifacts; the Telegram token (part of the URL) is redacted from error messages and httpx request logging is kept at WARNING. Human check of git history before submission. |
+| Look-ahead in evaluation | Every data source filters by `end` / `as_of`; tools clamp to the window; web results without a parseable publish date or dated after the window are dropped (dates converted to Helsinki time) and counted; tested. Residual risk: a page dated inside the window but edited later, and models that remember the event; reported as limitations. |
+| Leaked secrets | `.env` git-ignored; the Tavily key is sent only in a request header and redacted like the others; `.env.example` placeholders only; secrets redacted from run logs and artifacts; the Telegram token (part of the URL) is redacted from error messages and httpx request logging is kept at WARNING. Human check of git history before submission. |
 | Telegram misuse | Send-only, only to `TELEGRAM_CHAT_ID`; incoming messages are not read. |
-| Copyright | Fixtures contain no full texts. |
-| Cost / runaway loops | Loop max 3 rounds; `MAX_LLM_CALLS_PER_RUN` (ADK RunConfig); per-request timeout with one retry; at most 4 tool calls per research agent. |
+| Copyright | Fixtures and `events.yaml` contain no full texts (title, date, URL only). Web page texts are read at run time and kept only in the git-ignored `runs/`. |
+| Cost / runaway loops | Loop max 3 rounds; `MAX_LLM_CALLS_PER_RUN` (ADK RunConfig); per-request timeout with one retry; at most 4 tool calls per research agent (at most 8 Tavily searches, about 16 credits, per analysis). |
 
 ## AI use
 

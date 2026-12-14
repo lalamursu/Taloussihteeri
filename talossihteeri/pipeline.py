@@ -153,6 +153,14 @@ class PipelineOutcome:
     error: str | None = None
 
 
+def _initial_state(run: RunState, sources: Sources) -> dict[str, Any]:
+    state: dict[str, Any] = {"event": run.event.model_dump(mode="json")}
+    if sources.web is not None:
+        company = sources.web.company(run.event.ticker)
+        state["company"] = {"name": company.name, "domains": list(company.domains)}
+    return state
+
+
 async def run_pipeline(
     run: RunState,
     sources: Sources,
@@ -171,7 +179,7 @@ async def run_pipeline(
     session = await runner.session_service.create_session(
         app_name=APP_NAME,
         user_id=USER_ID,
-        state={"event": run.event.model_dump(mode="json")},
+        state=_initial_state(run, sources),
     )
     message = types.Content(
         role="user",

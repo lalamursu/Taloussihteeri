@@ -1,8 +1,8 @@
 """Live data source stubs (SPEC 7.4).
 
-Not implemented on purpose: the market and the live data source are open
-decision D1. Do not implement this module, and do not scrape any website,
-until D1 is decided and recorded in docs/decisions.md.
+Not implemented on purpose. D1 (SPEC 13) chose Nasdaq Helsinki and Tavily
+web search for news and releases (`--evidence web`, providers/web.py); a
+live price source is post-course work. Do not scrape any website.
 """
 
 from __future__ import annotations
@@ -12,9 +12,9 @@ import datetime as dt
 from talossihteeri.schemas import CorporateEvent, NewsItem, PricePoint, QuarterFigures
 
 _MESSAGE = (
-    "Live data is not implemented: the market and data source are open "
-    "decision D1 (see SPEC.md section 13 and docs/decisions.md). Use the "
-    "fixture data with --data."
+    "Live market data is not implemented (SPEC.md 7.4, decision D1). Use "
+    "the fixture data with --data, and --evidence web for news and releases "
+    "from web search."
 )
 
 

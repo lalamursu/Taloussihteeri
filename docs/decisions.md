@@ -25,7 +25,7 @@ table. Open decisions are in SPEC.md section 13.
 
 | ID | Interim default in the code |
 |---|---|
-| D1 | Decided (Helsinki; Tavily web search, see above). Until the web provider is implemented on branch `web-search`, fixture sources only. No scraping. |
+| D1 | Decided (Helsinki; Tavily web search, see above). Implemented as `--evidence web` (offline-tested; live run pending the Tavily key). Default stays `--evidence fixture`. No live price source; no scraping. |
 | D2 | Only synthetic events in `data/eval/events.yaml` (SYN01-SYN04). |
 | D3 | Model ids read from `MODEL_NEWS`, `MODEL_FUNDAMENTALS`, `MODEL_WRITER`, `MODEL_CRITIC`; nothing hard-coded. Initial choice recorded above. |
 | D4 | Output language English. |
@@ -88,6 +88,54 @@ source under `.venv/lib/python3.12/site-packages/`.
   returned the review text and the `exit_loop` call in one response, as
   the instruction asks. The reject-then-revise path has only been exercised
   with the fake model so far.
+
+## Web search verification notes (2026-12-15)
+
+- **Tavily API.** Read from Tavily's documentation on 2026-12-15
+  (docs.tavily.com: search endpoint, API credits): `POST
+  https://api.tavily.com/search`, bearer key; `start_date`/`end_date`
+  (YYYY-MM-DD) filter by publish date; `include_published_date` adds
+  `published_date` (Tavily's estimate of publication or last update, RFC 822
+  form, may be null); `include_domains` is a hard filter by default (max
+  300); `include_raw_content` returns the page text in the same request, no
+  extra credit documented; basic search costs 1 credit; `max_results` 0-20.
+  Verified live on 2026-12-15 (see below).
+- **Own date check.** `filter_by_published_date` is not used: the provider
+  drops undated and out-of-window results itself, so the drops can be
+  counted per reason. Publish times with a zone are converted to
+  Europe/Helsinki before taking the date (a release at 00:30 Helsinki time
+  is 22:30 UTC the previous day).
+- **Async tools.** The web tools are `async def`: ADK 2.14.1 awaits
+  coroutine functions (`google/adk/tools/function_tool.py`), so a slow
+  search in one research agent does not block the other.
+- **Dropped results are never shown to agents**, only counted; a title
+  dated after the window could reveal the answer. Tested end to end.
+- **Full texts to writer and critic.** They get the full text of web
+  results cited in the research findings or in the current report, and the
+  title, date, URL and snippet of the rest (`EvidenceKind.brief_fn`), to keep
+  prompts bounded without hiding the cited sources.
+
+- **Live verification (2026-12-15).** `smoke` passed for the model and
+  for one web search. Probing real Helsinki cases showed: `topic: news`
+  finds almost no Finnish sources (so `general` is used); with
+  `include_domains`, many allowlisted pages come back without
+  `published_date` and `raw_content` although an unrestricted search
+  returns both for the same pages; `include_domains_mode: prefer` behaves
+  the same. Tavily's extract endpoint returned the date and text for all
+  six such pages in a test, so the provider now completes missing dates
+  and texts with one extract call per search; pages it cannot date are
+  still dropped. One page dated a day after the event was correctly
+  dropped. A full `--evidence web` analysis of the synthetic TESTCO event
+  (no such company exists) found nothing relevant and said so; one of a
+  real profit warning (Tokmanni, 2026-11-05) found the release and news
+  coverage and named the cause correctly.
+- **CLI log noise.** ADK logs a full traceback at ERROR level when a model
+  call fails although the pipeline reports the error in one line; the CLI
+  shows ADK's own logs only with `--log-level DEBUG` (SPEC 9.5).
+- **Allowlist.** `salkunrakentaja.fi` added (cited in the team's case
+  list). STT stories also appear in regional papers (for example sss.fi,
+  aamulehti.fi, kaleva.fi), and releases on `inderes.dk`; the team decides
+  whether to add them.
 
 ## Implementation choices within the spec
 

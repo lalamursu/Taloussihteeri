@@ -4,7 +4,9 @@ A multi-agent system that explains why a watched stock moved. You keep a
 watchlist with your own thresholds ("tell me if X moves more than N % within
 D trading days"). When a stock crosses its threshold, four LLM agents built
 with Google's Agent Development Kit (ADK) look for the likely causes, and
-every cause in the final message cites its source.
+every cause in the final message cites its source. With `--evidence web`
+the agents find the sources themselves with web search (retrieval-augmented
+generation over Finnish financial media and stock exchange releases).
 
 The output is a best guess of the causes of a move that has already happened.
 It is not investment advice: the system gives no recommendations, target
@@ -21,8 +23,9 @@ CLI (scan | analyze | eval | smoke)
   -> ADK pipeline, one run per Event
        SequentialAgent "pipeline"
         |- ParallelAgent "research"                    Concurrent pattern
-        |   |- news_agent          tool: search_news
+        |   |- news_agent          tool: search_news | web: search_web_news
         |   '- fundamentals_agent  tools: get_financials, get_corporate_events
+        |                                | web: search_releases
         '- LoopAgent "review_loop" (max 3 rounds)      Reflection (generator-critic)
             |- writer_agent        at most 3 hypotheses, each citing evidence IDs
             '- critic_agent        checklist review; tool: exit_loop
@@ -43,6 +46,8 @@ starts with "UNVERIFIED". Agent roles are described in
 - Python 3.11 or newer
 - For analyses with real models: access to Lehmus AI, which works only from
   the University of Oulu network or VPN, and a Lehmus API key
+- For `--evidence web`: a Tavily API key (free tier, 1,000 searches a month;
+  one analysis uses at most 8 searches, about 16 credits)
 - Everything else (scan, tests, the sample data) runs offline
 
 ## Setup
@@ -65,6 +70,9 @@ Settings in `.env` (see [.env.example](.env.example)):
 | `MODEL_NEWS`, `MODEL_FUNDAMENTALS`, `MODEL_WRITER`, `MODEL_CRITIC` | Model per agent, LiteLLM format `openai/<model-id>` | required for LLM runs |
 | `LLM_TIMEOUT_S` | Timeout per model request (one retry on timeout or HTTP 5xx) | 180 |
 | `MAX_LLM_CALLS_PER_RUN` | Hard cap of model calls per analysis | 30 |
+| `TAVILY_API_KEY` | Tavily Search API key for `--evidence web` | unset |
+| `WEB_MAX_RESULTS` | Web results per search (1-20) | 5 |
+| `WEB_MAX_CHARS` | Cut each page text to this many characters; 0 = no cut | 0 |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Optional Telegram delivery | unset |
 
 `.env` is git-ignored. Never commit it.
@@ -111,9 +119,24 @@ Takes the same options as `scan`, plus:
 |---|---|
 | `--event-id ID` | Analyse only this triggered event |
 | `--deliver telegram` | Also send the message to `TELEGRAM_CHAT_ID` (stdout is always used) |
+| `--evidence fixture\|web` | Where the research agents get evidence: the fixture files (default, offline) or web search |
+| `--domains PATH` | Domain allowlist for web search. Default `config/web_domains.yaml` |
 
-The data comes from the fixture files, so the analysis is offline from any
-market data source; only the model calls need the network.
+Prices always come from the fixture set (`--data`). With the default
+`--evidence fixture`, news, figures and events also come from the fixture
+files, so only the model calls need the network.
+
+With `--evidence web`, the agents write their own search queries; the tools
+search with Tavily inside the evidence window and only on the allowlisted
+sites plus the company's own site (`name` and `domains` in the watchlist
+item). Results without a publish date, dated outside the window or from
+other sites are dropped and logged. The agents read the full page texts;
+the texts stay in `runs/`. For example, with a watchlist of real Helsinki
+stocks and their prices in a fixture set:
+
+```bash
+python -m talossihteeri analyze --watchlist config/watchlist.yaml --data data/fixtures/real --as-of 2026-11-20 --evidence web
+```
 
 ### eval: run the evaluation set (needs Lehmus)
 
@@ -128,6 +151,7 @@ python -m talossihteeri eval --ids SYN01 SYN03
 | `--fixtures-root DIR` | Directory holding the fixture sets. Default `data/fixtures` |
 | `--fixture-set NAME` | Only events whose `fixture_set` is NAME |
 | `--ids ID ...` | Only these evaluation ids |
+| `--evidence fixture\|web`, `--domains PATH` | As in `analyze`. Real events are evaluated with `--evidence web` |
 
 ### smoke: live check of the models
 
@@ -137,7 +161,7 @@ python -m talossihteeri smoke
 
 Runs one text completion and one tool call per configured model. Prints
 `SKIPPED` and exits 0 when `LEHMUS_API_KEY` is unset or the endpoint cannot be
-reached (no VPN).
+reached (no VPN). With `TAVILY_API_KEY` set, also makes one web search.
 
 Exit codes: 0 success, 1 a run or delivery failed, 2 invalid input or
 configuration.
@@ -155,7 +179,10 @@ Every analysis writes `runs/analyze_<timestamp>/`:
 
 An evaluation writes `runs/eval_<timestamp>/` with one subdirectory per event,
 `summary.csv` (automatic metrics) and `labels.csv` (a template where humans
-record whether the cause was identified). `runs/` is git-ignored.
+record whether the cause was identified). In web mode the metrics include
+searches made, results kept and dropped per reason, and whether the search
+found and the report cited the key evidence the team labelled. `runs/` is
+git-ignored.
 
 ## Tests
 
@@ -179,11 +206,14 @@ push and pull request (`.github/workflows/tests.yml`). No secrets are needed.
   earnings release, a market-wide fall, a quiet control period and one news
   item dated after an event window (to test that nothing after the window is
   ever visible).
-- `data/fixtures/real/`: real historical data collected by the team (empty
-  until open decisions D1 and D2 are made). Format and copyright rule:
+- `data/fixtures/real/`: prices of real Nasdaq Helsinki stocks for the
+  evaluation (trigger input only). Format:
   [data/fixtures/real/README.md](data/fixtures/real/README.md).
-- `data/eval/events.yaml`: evaluation events with labels.
+- `data/eval/events.yaml`: evaluation events with labels and, for real
+  events, the key evidence (title, date, URL) the team found by hand. The
+  agents never see it; it is the ground truth for the evaluation.
 - `config/watchlist.example.yaml`: example watchlist.
+- `config/web_domains.yaml`: sites web search may use.
 
 ## Repository layout
 
@@ -191,14 +221,14 @@ push and pull request (`.github/workflows/tests.yml`). No secrets are needed.
 talossihteeri/      the package: CLI, API, trigger, data sources, tools,
                     agents, pipeline, validator, renderer, delivery, eval
 tests/              offline unit and end-to-end tests
-config/             example watchlist
+config/             example watchlist, web search domain allowlist
 data/               fixtures and evaluation events
 docs/               decision log, agents table, report notes
 ```
 
 ## Status and open decisions
 
-Open decisions (SPEC.md section 13) use these interim defaults: fixture data
-only (D1), synthetic evaluation events only (D2), model ids from `.env` (D3),
-English output (D4), no optional M6 features (D5). See
-[docs/decisions.md](docs/decisions.md).
+Decided: Nasdaq Helsinki with Tavily web search (D1), web search as the one
+optional M6 feature (D5). Open, with interim defaults: real evaluation
+events (D2), model ids from `.env` (D3, initial choice recorded), English
+output (D4). See [docs/decisions.md](docs/decisions.md).

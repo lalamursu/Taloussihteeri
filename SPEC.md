@@ -451,8 +451,12 @@ Tavily's documentation on 15.12). Each search sends `start_date` and
 `end_date` (publish date), `include_published_date: true`,
 `include_domains` (hard filter), `include_raw_content` (full page text in
 the same request; no extra credit documented), `max_results` from
-`WEB_MAX_RESULTS`. One search costs one credit, so one analysis uses at most
-8 credits (2 agents x 4 searches).
+`WEB_MAX_RESULTS`. With `include_domains`, Tavily often returns
+allowlisted pages without `published_date` or `raw_content` (observed
+15.12); those are completed with one `POST /extract` call per search
+(`include_published_date: true`) before the checks below, and dropped if
+that fails. A search costs one credit and every 5 extracted pages one more,
+so one analysis uses at most 8 searches and about 16 credits.
 
 - Domain allowlist: `config/web_domains.yaml` has two lists, `news` (Finnish
   financial media) and `releases` (release distributors and exchange sites).
