@@ -137,6 +137,45 @@ source under `.venv/lib/python3.12/site-packages/`.
   aamulehti.fi, kaleva.fi), and releases on `inderes.dk`; the team decides
   whether to add them.
 
+## Changes after live tests (2026-12-15, night)
+
+Tested on two real cases: Tokmanni 2026-11-05 (profit warning) and
+Componenta 2026-12-08..15 (+8.55 %, move given by Lauri, no price file).
+
+- **Short queries.** The agents first stuffed six keywords into one query
+  and got other companies' profit warnings. The instructions now ask for
+  the company name alone first, then the name plus one or two words, and to
+  ignore other companies; the name is used without its legal form
+  ("Componenta Oyj" -> "Componenta").
+- **`sttinfo.fi` added** to the release allowlist: Componenta publishes
+  through STT Info, and its key release was found only after this.
+- **Date from a publication stamp (SPEC 7.6 amended).** STT Info release
+  pages have no date metadata even after extract, but print the stamp under
+  the title ("10.12.2026 14:00:00 EET"). Undated allowlisted pages now take
+  the date from a stamp with a time in the first 600 characters of the text
+  (`date_from_text`); dates without a time (often dates mentioned in the
+  text) are not used. Look-ahead risk: a page whose first timed stamp is
+  not its publication time; the share of such results is reported in
+  evaluation (`web_kept_dated_from_text`). The team should review this.
+- **Advice check and analyst actions (SPEC 8.5 amended).** The check
+  removed "OP analysts included Componenta in their list of recommended
+  stocks" because of the word "recommended", so the only cause found was
+  dropped. Analyst rating and target price changes are common causes of
+  moves in Helsinki. Advice words are now kept when the sentence attributes
+  them to an analyst, broker or rating change; direct advice in the
+  system's voice and predictions are always removed. Writer and critic
+  instructions say the same. The team should review the pattern lists in
+  `render.py`.
+- **Result.** Componenta: the agents found the confirmed EUR 155 million
+  order from the Finnish Defence Forces (STT Info release 10.12.2026, high
+  confidence) and OP's small-cap pick list (medium). Tokmanni still correct
+  after the changes.
+- **Nasdaq feed (not done).** Nasdaq's public RSS feeds carry exchange
+  notices and Nasdaq's own news, not company announcements, with no history
+  or documented terms (details in `docs/data-sources.md` 2.2). Reading
+  releases from Nasdaq would need the undocumented backend of its news
+  pages or a licensed product; neither is used without permission.
+
 ## Implementation choices within the spec
 
 - `--sequential-research` is not implemented (SPEC 9.5: only if Lehmus rate

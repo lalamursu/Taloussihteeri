@@ -118,8 +118,18 @@ sections 1-11.
   the agents found the release on Cision and Inderes and news on HS and
   Iltalehti by themselves and named the guidance cut and its reasons; the
   critic approved in round 1; 6 LLM calls, 2 searches, 52 s.
+- Second live check (2026-12-15, Componenta +8.55 % over 8.-15.12.): the
+  first run missed the key release; fixes (short queries, STT Info on the
+  allowlist, date from a publication stamp, advice check that keeps
+  attributed analyst actions) led to the agents finding the EUR 155 million
+  Finnish Defence Forces order (STT Info release 10.12.2026) and OP's pick
+  list. Lesson for the report: web search coverage of small companies'
+  releases is uneven, and checks built for safety (date rule, advice check)
+  need tuning against real cases.
+- Limitation: Tavily's index does not hold every release; Nasdaq offers no
+  public feed of company announcements with history (checked 15.12.).
 - Results on real events: to be added after the evaluation run (DoD item).
-- Offline test status: `python -m unittest discover -s tests -t .` runs 130
+- Offline test status: `python -m unittest discover -s tests -t .` runs 135
   tests (1 live test skipped without `LEHMUS_API_KEY`), all passing on
   2026-12-15. Web search is tested with a mocked HTTP transport and a fake
   search source, including an end-to-end run in which a result dated after
@@ -132,7 +142,7 @@ sections 1-11.
 | Risk | Mitigation in the code |
 |---|---|
 | Prompt injection via news and web text | Web results only from allowlisted sites; agents cannot open URLs of their own choosing. External text sits between `<<<BEGIN EXTERNAL DATA ...>>>` / `<<<END EXTERNAL DATA>>>` markers (markers stripped from the data itself) and is labelled as data in every instruction; tools are read-only; the critic checks claims against raw evidence; uncited or invalid claims are dropped. |
-| Investment advice | Non-goal in every instruction; the critic checks it; a deterministic pattern list (English and Finnish) removes matching sentences and counts them for the evaluation. |
+| Investment advice | Non-goal in every instruction; the critic checks it; deterministic pattern lists (English and Finnish) remove advice sentences and count them for the evaluation. Direct advice and predictions are always removed; advice words attributed to an analyst or broker (a reported rating change) are kept, because such changes are real causes of moves. |
 | Hallucinated causes | Mandatory evidence IDs; deterministic check that IDs exist and dates fall in the window; critic review; rejected and invalid hypotheses are dropped; "UNVERIFIED" prefix when the critic did not approve. |
 | Look-ahead in evaluation | Every data source filters by `end` / `as_of`; tools clamp to the window; web results without a parseable publish date or dated after the window are dropped (dates converted to Helsinki time) and counted; tested. Residual risk: a page dated inside the window but edited later, and models that remember the event; reported as limitations. |
 | Leaked secrets | `.env` git-ignored; the Tavily key is sent only in a request header and redacted like the others; `.env.example` placeholders only; secrets redacted from run logs and artifacts; the Telegram token (part of the URL) is redacted from error messages and httpx request logging is kept at WARNING. Human check of git history before submission. |

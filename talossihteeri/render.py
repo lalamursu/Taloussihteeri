@@ -16,9 +16,28 @@ import re
 from talossihteeri.config import TELEGRAM_MAX_CHARS
 from talossihteeri.schemas import AnalysisResult
 
-# One reviewable list (English and Finnish). Word boundaries avoid matches
-# inside other words ("threshold", "shareholders"). Known false positive:
-# "on hold" in a neutral sense; this errs on the safe side.
+# Reviewable pattern lists (English and Finnish). Word boundaries avoid
+# matches inside other words ("threshold", "shareholders").
+#
+# DIRECT_ADVICE_PATTERNS: advice or predictions in the system's own voice.
+# Always removed.
+DIRECT_ADVICE_PATTERNS: tuple[str, ...] = (
+    r"\byou should\b",
+    r"\binvestors should\b",
+    r"\bshould (?:buy|sell|hold|invest|consider)\w*",
+    r"\bwe (?:recommend|suggest|advise)\w*",
+    r"\bconsider (?:buying|selling|investing)\b",
+    r"\bgood time to (?:buy|sell|invest)\b",
+    r"\b(?:buy|sell|hold) (?:the|this|these|now)\b",
+    r"^\s*(?:buy|sell|hold|osta|myy|pidä)\b",
+    r"\bwill (?:rise|fall|rebound|recover|increase|decrease)\b",
+    r"\bkannattaa (?:ostaa|myydä|pitää)\b",
+    r"\bsuosittelemme\b",
+)
+# ADVICE_PATTERNS: words that are advice unless the sentence attributes
+# them to a third party (an analyst's rating change is a legitimate cause
+# of a move; reporting it is not advice by this system). Known false
+# positive: "on hold" in a neutral sense; this errs on the safe side.
 ADVICE_PATTERNS: tuple[str, ...] = (
     r"\bbuy(?:ing)?\b",
     r"\bsell(?:ing)?\b",
@@ -29,7 +48,6 @@ ADVICE_PATTERNS: tuple[str, ...] = (
     r"\bundervalued\b",
     r"\bovervalued\b",
     r"\bshould (?:invest|consider investing)\b",
-    r"\bwill (?:rise|fall|rebound|recover|increase|decrease)\b",
     r"\bosta\b",
     r"\bostaa\b",
     r"\bmyy\b",
@@ -38,7 +56,20 @@ ADVICE_PATTERNS: tuple[str, ...] = (
     r"\btavoitehin\w*",
     r"\bsuosit\w*",
 )
+# ATTRIBUTION_PATTERNS: the sentence reports what a third party did.
+ATTRIBUTION_PATTERNS: tuple[str, ...] = (
+    r"\banalyst\w*",
+    r"\bbroker\w*",
+    r"\bresearch (?:house|firm)s?\b",
+    r"\b(?:upgrade|downgrade)\w*",
+    r"\brating\w*",
+    r"\banalyytik\w*",
+    r"\bpankkiiriliik\w*",
+    r"\b(?:nosti|laski|nostanut|laskenut) \w*\s*(?:suosit|tavoitehin)\w*",
+)
+_DIRECT_RE = re.compile("|".join(DIRECT_ADVICE_PATTERNS), re.IGNORECASE)
 _ADVICE_RE = re.compile("|".join(ADVICE_PATTERNS), re.IGNORECASE)
+_ATTRIBUTION_RE = re.compile("|".join(ATTRIBUTION_PATTERNS), re.IGNORECASE)
 _SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
 
 UNVERIFIED_PREFIX = "UNVERIFIED: the review did not approve this analysis."
@@ -48,20 +79,36 @@ DISCLAIMER = (
 )
 
 
+def _sentence_advice(sentence: str) -> list[str]:
+    direct = [m.group(0) for m in _DIRECT_RE.finditer(sentence)]
+    if direct:
+        return direct
+    if _ATTRIBUTION_RE.search(sentence):
+        return []
+    return [m.group(0) for m in _ADVICE_RE.finditer(sentence)]
+
+
 def find_advice(text: str) -> list[str]:
-    return [m.group(0) for m in _ADVICE_RE.finditer(text or "")]
+    """Advice-like matches in `text`, sentence by sentence."""
+    return [
+        match
+        for sentence in _SENTENCE_RE.split((text or "").strip())
+        for match in _sentence_advice(sentence)
+    ]
 
 
 def remove_advice(text: str) -> tuple[str, list[str]]:
-    """Remove sentences that match an advice pattern.
+    """Remove sentences that give advice in the system's own voice.
 
-    Returns the cleaned text and the removed sentences.
+    A sentence is removed if it matches a direct advice pattern, or an
+    advice word without attributing it to a third party (analyst, broker,
+    rating change). Returns the cleaned text and the removed sentences.
     """
     if not text:
         return text, []
     kept, removed = [], []
     for sentence in _SENTENCE_RE.split(text.strip()):
-        if _ADVICE_RE.search(sentence):
+        if _sentence_advice(sentence):
             removed.append(sentence)
         else:
             kept.append(sentence)
