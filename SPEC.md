@@ -2,9 +2,12 @@
 
 Course: AI Engineering (IC00BD87), University of Oulu, final project (group work).
 Hard deadline: Friday 18 December 2026, 18:00 (Europe/Helsinki).
-Spec version: 1.1 (13 December 2026). Changes from 1.0: programmatic API
-(4.4), split data source protocols (7.1), registered evidence kinds (8.3),
-research agent registry (9.0).
+Spec version: 1.2 (15 December 2026). Changes from 1.1: agents retrieve
+evidence with web search (3, 7.4, 7.6, 9.1, 9.2); hand-collected real data is
+evaluation ground truth only (7.2, 14); key-evidence metric (14.2); decisions
+D1 and D5 made (13). Changes from 1.0: programmatic API (4.4), split data
+source protocols (7.1), registered evidence kinds (8.3), research agent
+registry (9.0).
 
 This document is the single source of truth for the implementation. It is
 written for Claude Code and for the human team. Where this document and any
@@ -116,6 +119,8 @@ The user keeps a watchlist of stocks with their own thresholds ("tell me if X
 moves more than N % within D trading days"). When a watched stock moves that
 much, the system explains the most likely reasons for the move, with every
 reason backed by a cited source, and delivers the explanation to the user.
+The agents find the sources themselves with web search (retrieval-augmented
+generation); nobody hands them the answer.
 
 The output is a best guess of the causes of a price change that has already
 happened. It is not investment advice.
@@ -127,7 +132,11 @@ happened. It is not investment advice.
   events, synthesis, critical review.
 - Every claimed cause cites evidence by ID; evidence is checked.
 - Delivery to the command line (primary) and Telegram (secondary).
-- Offline mode with stored data (fixtures), used for demo, tests and evaluation.
+- Evidence retrieval from the web through a search API with a publish-date
+  range and a domain allowlist (section 7.6).
+- Offline mode with stored data (fixtures), used for demo and tests. In
+  evaluation, stored real data provides prices (trigger input) and the
+  ground truth only; agents never see the hand-collected evidence.
 - Evaluation on historical events with human-labelled causes.
 
 ### 3.3 Out of scope
@@ -136,7 +145,10 @@ happened. It is not investment advice.
 - Email delivery.
 - Asset classes other than stocks (funds, bonds, crypto).
 - Running continuously as a server or on dedicated hardware.
-- A live data provider, until the data-source decision is made (section 13).
+- A live price source and scheduled daily runs (post-course work).
+- Opening arbitrary URLs: agents read only the results the provider has
+  already checked (7.6), never a link of their choosing.
+- Storing page texts in the repository: they are kept only in `runs/`.
 
 ### 3.4 Non-goals (the system MUST NOT do these)
 - Give buy, sell or hold recommendations, target prices or valuations.
@@ -160,8 +172,9 @@ Trigger (deterministic Python, no LLM)
 ADK pipeline (one Runner invocation per Event)
 SequentialAgent "pipeline"
  |- ParallelAgent "research"  (built from registry)  <- Concurrent
- |   |- LlmAgent "news_agent"          tools: search_news
+ |   |- LlmAgent "news_agent"          tools: search_news | web: search_web_news
  |   '- LlmAgent "fundamentals_agent"  tools: get_financials, get_corporate_events
+ |                                      | web: search_releases
  '- LoopAgent "review_loop" (max_iterations = 3)    <- Reflection (generator-critic)
      |- LlmAgent "writer_agent"        tools: (M6 optional) follow-up AgentTools
      '- LlmAgent "critic_agent"        tools: exit_loop
@@ -237,6 +250,7 @@ SPEC.md                    this document
 requirements.txt           pinned
 config/
   watchlist.example.yaml
+  web_domains.yaml         domain allowlist for web search (section 7.6)
 data/
   fixtures/                stored market data (section 7)
     synthetic/             fictional data for tests only
@@ -258,7 +272,8 @@ talossihteeri/
     __init__.py
     base.py                PriceSource, NewsSource, FundamentalsSource protocols; Sources bundle
     fixture.py             fixture implementations of all protocols
-    live.py                live stub (raises NotImplementedError)
+    live.py                live price stub (raises NotImplementedError)
+    web.py                 web search source (Tavily, section 7.6)
   evidence.py              EvidenceStore
   tools.py                 ADK function tools
   instructions.py          instruction providers (prompts)
@@ -295,6 +310,9 @@ files to JSON.
 | `MODEL_CRITIC` | Model id for critic_agent | open decision D3 |
 | `LLM_TIMEOUT_S` | Per-request timeout | 180 |
 | `MAX_LLM_CALLS_PER_RUN` | Hard cap per pipeline run | 30 |
+| `TAVILY_API_KEY` | Tavily Search API key | none, required for `--evidence web` |
+| `WEB_MAX_RESULTS` | Results requested per search (Tavily allows 0-20) | 5 |
+| `WEB_MAX_CHARS` | Cut each page text to this many characters; 0 = no cut | 0 |
 | `TELEGRAM_BOT_TOKEN` | Bot token | none, optional |
 | `TELEGRAM_CHAT_ID` | The only chat the bot may send to | none, optional |
 
@@ -313,11 +331,13 @@ items:
   - ticker: TESTCO
     threshold_pct: 4.0
     window_days: 2
+    name: TestCo Oyj    # optional; used in web search queries
+    domains: [testco.example]   # optional; company's own site(s), added to the allowlist
   - ticker: TESTCO2     # uses defaults
 ```
 
 Validation: `threshold_pct > 0`, `1 <= window_days <= 20`, tickers non-empty and
-unique. Invalid entries are reported with a clear error; the run stops.
+unique; `domains` are bare host names (no scheme or path). Invalid entries are reported with a clear error; the run stops.
 
 ---
 
@@ -337,10 +357,14 @@ NewsSource:
 FundamentalsSource:
   get_financials(ticker, as_of) -> list[QuarterFigures]         # reported on or before as_of
   get_corporate_events(ticker, start, end) -> list[CorporateEvent]
+WebSearchSource:
+  search(query, start, end, domains) -> WebSearchResponse      # kept results + dropped results with reasons
 ```
 
 `Sources` is a small container (dataclass) holding one implementation per
-protocol, passed to `api.py`, the trigger and the tools. The trigger depends
+protocol, passed to `api.py`, the trigger and the tools. Its `web` field is
+optional: when it is set (`--evidence web`), the research agents use the web
+tools (9.1, 9.2) instead of the news and fundamentals fixtures. The trigger depends
 only on `PriceSource`; each research agent's tools depend only on the source(s)
 they need. Adding a domain later means adding a protocol and a field to
 `Sources`; existing protocols do not change.
@@ -401,21 +425,66 @@ CorporateEvent:
 }
 ```
 
+For real events, `data/fixtures/real/` holds only `prices/` (trigger input).
+The hand-collected evidence for a real event lives in `data/eval/events.yaml`
+as `key_evidence` (section 14.1) and is never passed to the agents.
+
 ### 7.3 Copyright rule for real fixtures
 Real fixtures MUST NOT contain full article or release texts. Store title, date,
 source, URL and optionally a short summary written by the team in their own
 words.
 
 ### 7.4 Live data
-`providers/live.py` contains live stubs for the protocols that raise
-`NotImplementedError` with a message pointing to decision D1. Do not implement it, and do not
-scrape any website, until D1 is decided and recorded.
+`providers/live.py` keeps the live price stub (raises `NotImplementedError`).
+News and releases come from web search (7.6). Do not scrape any website.
 
 ### 7.5 Synthetic data for tests
 `data/fixtures/synthetic/` contains fictional tickers `TESTCO`, `TESTCO2` and
 index `TESTIDX`, with obviously fictional news (for example "TestCo Oyj issues
 profit warning"). Use them in every automated test. Real company names MUST NOT
 appear in synthetic data.
+
+### 7.6 Web search (`providers/web.py`, decision D1)
+`TavilyWebSource` implements `WebSearchSource` with the Tavily Search API over
+`httpx` (`POST https://api.tavily.com/search`, bearer key; checked in
+Tavily's documentation on 15.12). Each search sends `start_date` and
+`end_date` (publish date), `include_published_date: true`,
+`include_domains` (hard filter), `include_raw_content` (full page text in
+the same request; no extra credit documented), `max_results` from
+`WEB_MAX_RESULTS`. One search costs one credit, so one analysis uses at most
+8 credits (2 agents x 4 searches).
+
+- Domain allowlist: `config/web_domains.yaml` has two lists, `news` (Finnish
+  financial media) and `releases` (release distributors and exchange sites).
+  The company's `domains` from the watchlist item (or evaluation event) are
+  added to both. The team maintains the list.
+- Date rule (MUST, look-ahead): the provider requests the evidence window
+  and then checks every result itself. A result is dropped if it has no
+  parseable publish date, is dated outside the evidence window, or its host
+  is not on the allowlist. Every drop is returned with its reason
+  (`no_date`, `after_window`, `before_window`, `domain`) and logged.
+- `published_date` is Tavily's estimate of when the page was published or
+  last updated (RFC 822 format, may be null). A page updated after the
+  window is therefore dropped even if first published inside it; that is
+  the safe direction.
+- Each kept result becomes a `WebResult`: `id` (first 12 hex characters of
+  the SHA-1 of the normalised URL), `url`, `title`, `published` (date),
+  `source` (host), `snippet` (provider snippet), `text` (full page text,
+  cut to `WEB_MAX_CHARS` only if that is set; empty if the provider
+  returned none).
+- Who sees full texts: the research agents get the full text of every kept
+  result from their tools. The writer and critic get the full text of every
+  result cited in the research findings, and title, date, URL and snippet
+  of the rest, so the critic checks claims against the same text the
+  research agents read.
+- If runs turn out too slow or prompts too long, the fallbacks are, in
+  order: lower `WEB_MAX_RESULTS`, set `WEB_MAX_CHARS`, and (human decision)
+  let the agents choose which results to read in full.
+- Titles, snippets and texts are untrusted external text (section 10). They
+  are kept only in `runs/` (git-ignored), never in the repository.
+- Errors (missing key, HTTP error, timeout) are returned as data to the
+  agent and logged; the key never appears in logs or errors.
+- Searches per run are bounded by the per-agent tool budget (9.1).
 
 ---
 
@@ -481,6 +550,7 @@ Default registrations:
 | `news` | NewsItem | `id` | `published` |
 | `fin` | QuarterFigures | `period_end` | `report_date` |
 | `evt` | CorporateEvent | `id` | `date` |
+| `web` | WebResult | `id` | `published` |
 
 Registering a kind twice, or adding an item of an unregistered kind, is an
 error. The validator and the renderer use only the registered functions and
@@ -570,6 +640,10 @@ per-domain critics are needed.
 - Input: the Event (as facts, including computed numbers).
 - Tool: `search_news(ticker, start_date, end_date)`; the tool clamps dates to
   the evidence window regardless of what the model asks.
+- Web mode tool: `search_web_news(query, start_date, end_date)` over the
+  `news` and `releases` allowlists. The agent writes the query (company
+  name, Finnish and English keywords); dates are clamped to the window as
+  above. The instruction gives the company name and domains when known.
 - Output (`output_key="news_findings"`), the common `Findings` schema used by
   every research agent (9.0), JSON:
   ```json
@@ -586,6 +660,10 @@ per-domain critics are needed.
   changes, profit warnings, insider transactions, dividends) in or just before
   the window.
 - Tools: `get_financials(ticker, as_of)`, `get_corporate_events(ticker, start_date, end_date)`.
+- Web mode tool: `search_releases(query, start_date, end_date)` over the
+  `releases` allowlist (interim reports, profit warnings, guidance changes,
+  insider transactions, dividends). Figures come only from result titles
+  and snippets; no own calculations.
 - Output (`output_key="fundamentals_findings"`): the common `Findings` schema (9.1).
 - Stop: same as 9.1.
 - Guardrails: no own calculations; figures come from tools; no valuation.
@@ -662,10 +740,10 @@ per-domain critics are needed.
 
 | Risk | Mitigation |
 |---|---|
-| Prompt injection via news text | External text wrapped in delimiters and labelled as data; tools are read-only, so injected instructions cannot change anything outside the run; critic checks claims against evidence; renderer drops uncited claims. |
+| Prompt injection via news text | External text wrapped in delimiters and labelled as data; web results limited to an allowlist, agents cannot open URLs of their own choosing; tools are read-only, so injected instructions cannot change anything outside the run; critic checks claims against evidence; renderer drops uncited claims. |
 | Investment advice | Non-goal in all instructions; critic checks; deterministic advice pattern check in renderer; counted in evaluation. |
 | Hallucinated causes | Mandatory evidence IDs; deterministic validation of IDs and dates; critic review. |
-| Look-ahead in evaluation | Provider-level date filtering (7.1), tested. |
+| Look-ahead in evaluation | Provider-level date filtering (7.1, 7.6), tested; web results without a date are dropped and counted. Residual risk: a page dated inside the window but edited later; the model may also remember the event. Both are reported as limitations. |
 | Leaked secrets | `.env` git-ignored, `.env.example` only placeholders, no secrets in logs. Before submission a human checks git history. |
 | Telegram misuse | Bot sends only to `TELEGRAM_CHAT_ID`; it does not act on incoming messages in the base version. |
 | Copyright | No full texts in fixtures (7.3). |
@@ -680,6 +758,11 @@ Command: `python -m unittest discover -s tests -t .`
 Offline tests (MUST, no network):
 - Watchlist validation, trigger math, cooldown, missing-data handling.
 - Fixture sources look-ahead rule: nothing after `end` / `as_of` is ever returned.
+- Web source with a mocked HTTP transport: request parameters, allowlist,
+  drops with reasons (no date, outside window, domain), snippet cut,
+  errors as data, API key absent from errors and logs.
+- Web tools: date clamping, tool budget, evidence registration under `web`.
+- Key-evidence matching (14.2): URL normalisation and title matching.
 - EvidenceStore kind registration: duplicate kind and unregistered kind are errors.
 - Registry: the research ParallelAgent and the writer/critic instructions pick up
   every registered agent (test with an extra dummy research agent).
@@ -696,7 +779,7 @@ Offline tests (MUST, no network):
 Live checks (skipped automatically when `LEHMUS_API_KEY` is unset or the
 endpoint is unreachable):
 - `python -m talossihteeri smoke`: one text completion and one tool call per
-  configured model.
+  configured model; with `TAVILY_API_KEY` set, also one web search.
 
 ---
 
@@ -747,7 +830,11 @@ Suggested calendar in brackets; the deadline is fixed, the calendar is not.
 - b) Single-agent baseline with the same tools, run through the same `eval`
   (answers Lecture 4, slide 92: is the pattern better than a simpler alternative).
 - c) Telegram on-demand command (polling) for `analyze`.
-- d) Live data sources, after decision D1.
+- d) Live data sources, after decision D1. Approved 15.12 in limited form:
+  web search for evidence only (7.6). Cut-off Wed 16.12 evening; if it does
+  not work by then, it is left out and described as future work.
+- Accept (M6 d): offline tests for 7.6 pass; `analyze --evidence web` on one
+  real event produces a message citing web results (human verifies).
 
 ### M7 - Documentation [Thu 17.12]
 - README: requirements, setup, `.env`, every command with arguments, how to run
@@ -769,11 +856,11 @@ Feature freeze: end of Thursday 17.12. Friday is for fixes and submission only.
 
 | ID | Decision | Interim default for development |
 |---|---|---|
-| D1 | Market (Helsinki or US) and live data source. Requirements for any source: historical news searchable by date range, quarterly figures with report dates, ideally corporate events; terms of service allow this use. | Fixture sources only. No scraping. |
+| D1 | Decided 14-15.12: Nasdaq Helsinki; Tavily web search for news and releases (7.6). | - |
 | D2 | Which real historical events go into the evaluation set, and their labelled causes. | Synthetic events only. |
 | D3 | Model id per agent; whether the critic uses a different model than the writer. | Read from env; no hard-coded model ids. |
 | D4 | Output language of the analysis (English or Finnish). | English. |
-| D5 | Whether any M6 item is done. | Not done. |
+| D5 | Whether any M6 item is done. Decided 15.12: M6 d in limited form. | Other M6 items not done. |
 | D6 | Name of the pattern in the report: whether Microsoft's guidance classifies the generator-critic / maker-checker loop under Group chat. | Use "Reflection (generator-critic)". |
 
 ---
@@ -796,7 +883,17 @@ Feature freeze: end of Thursday 17.12. Friday is for fixes and submission only.
   expected_cause: "Short human-written description of the known cause"
   labelled_by: "initials"
   labelled_on: 2026-12-15
+  company_name: "TestCo Oyj"        # real events: used in queries
+  company_domains: [testco.example] # real events: added to the allowlist
+  key_evidence:                     # real events: what shows the cause
+    - title: "TestCo Oyj issues profit warning"
+      published: 2026-01-12
+      url: "https://testco.example/releases/1"
 ```
+
+`key_evidence` is ground truth: title, publish date and URL only (7.3), each
+dated on or before `window_end`. It is never given to the agents. Real events
+are evaluated with `--evidence web`.
 
 Composition: rises and falls with a known cause; 1-2 market-wide moves with no
 company-specific cause; at least one control period where the trigger must not
@@ -815,9 +912,19 @@ Computed automatically by `eval`:
 - Advice violations: count of advice-pattern matches before removal.
 - Approval: whether the critic approved, and in which iteration.
 - Cost: number of LLM calls and wall-clock time per event.
+- Web search (web mode): searches made, results kept, results dropped per
+  reason.
+- Key evidence found (web mode): `yes` if a kept result matches a
+  `key_evidence` item, `dropped` if only a dropped result matches, else `no`.
+  Match = same normalised URL (lowercase host, no `www.`, scheme, query,
+  fragment or trailing slash) or same normalised title (case-folded,
+  punctuation and extra spaces removed).
+- Key evidence cited: whether a delivered hypothesis cites a matching result.
 
 Recorded by humans in `runs/<eval_run>/labels.csv` (generated as a template by
-`eval`): cause identified = yes / partly / no, with a one-line note.
+`eval`): cause identified = yes / partly / no, with a one-line note; and
+key evidence found, pre-filled by the automatic match, confirmed or
+corrected by a human (the same release may sit at another URL).
 
 ### 14.3 Outputs
 `runs/eval_<timestamp>/`: one subdirectory per event with the rendered message,
@@ -841,7 +948,8 @@ Each run writes to `runs/<kind>_<timestamp>/`:
 - [ ] All offline tests pass with the documented command.
 - [ ] Offline analysis on sample data runs from a fresh clone following the README.
 - [ ] Live run on VPN verified by a human at least once after the last code change.
-- [ ] Evaluation run on the real event set completed; results in `docs/report-notes.md`.
+- [ ] Evaluation run on the real event set completed (with web search, or with
+      fixtures if M6 d was cut); results in `docs/report-notes.md`.
 - [ ] `docs/agents-table.md` complete and transferred to the course pptx.
 - [ ] No secrets in the repository or its git history (human check).
 - [ ] Repository is public.

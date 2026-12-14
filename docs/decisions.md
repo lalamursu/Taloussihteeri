@@ -11,16 +11,25 @@ table. Open decisions are in SPEC.md section 13.
 | 2026-12-14 | Price data downloaded from Nasdaq may be committed to the public repository under `data/fixtures/real/`. | The team checked the terms of use. |
 | 2026-12-14 | D3 (initial): all four agents use Gemma4 31B (`openai/jwwqblcgkizlhxjjbkcp`). May be revisited, e.g. a different model for the critic. | Worked with tool calling in the team's earlier assignment; passed the live smoke check and three live analyses on 2026-12-14. |
 | 2026-12-14 | Add a GitHub Actions workflow that runs the offline tests on Python 3.11 and 3.12 (`.github/workflows/tests.yml`). | Catches breakage on every push; needs no secrets because the live test skips itself. |
+| 2026-12-15 | Agents get their evidence from external web search (retrieval-augmented generation). Hand-collected real data is evaluation ground truth only and is never given to the agents. Prices for the trigger still come from the Nasdaq CSV files. | Finding the evidence is part of the task; agents that read the team's own curated material would only be tested on reasoning. Decided by Lauri. |
+| 2026-12-15 | D1 (data source): Tavily Search API for news and stock exchange releases, behind a new provider. Comparison in `docs/data-sources.md`. | Publish-date range filter, hard domain filter, 1,000 free searches a month. |
+| 2026-12-15 | Web search is limited to a domain allowlist in a config file (Finnish financial media, release distributors) plus the company's own domain(s) per watchlist item. | Less noise and a smaller prompt-injection surface. |
+| 2026-12-15 | Search results without a parseable publish date, or dated after the window end, are dropped; drops are logged with the reason and counted in evaluation. | Prevents look-ahead: a later article could reveal the answer. Same rule as the fixture provider. |
+| 2026-12-15 | fundamentals_agent also uses web search (releases: interim reports, profit warnings, guidance, insider transactions, dividends) instead of hand-collected figures. | Keeps hand-collected data out of the agents' input. |
+| 2026-12-15 | Evaluation: each real event is run once with web search. An extra metric records whether the search found the key evidence the team labelled (automatic URL/title match, humans confirm unclear cases). | Separates search failures from reasoning failures without a second set of Lehmus runs. |
+| 2026-12-15 | D5: M6 d approved in this limited form (web search for evidence only; no live price source, no scheduling). Cut-off: if it does not work by Wednesday 16.12 evening, it is left out and described in the report as future work. Feature freeze Thursday 17.12 stands. | Four days to the deadline. |
+| 2026-12-15 | Agents read the full text of the web results (Tavily `include_raw_content`), not only snippets. Texts are kept only in `runs/`. If runs are too slow, a setting limits the text length or lets the agent choose what to read. | Releases are short and the cause is often only in the body text; runs are stored locally, so copyright is not a concern. Decided by Lauri. |
+| 2026-12-15 | SPEC updated to version 1.2 for the above. Work happens on branch `web-search`, created from `main`; the Telegram bot stays post-course work on `telegram-bot`. | SPEC stays the single source of truth; unfinished work stays out of the submission branch. |
 
 ## Open decisions: interim defaults in use
 
 | ID | Interim default in the code |
 |---|---|
-| D1 | Decided (Helsinki, see above). Fixture sources only; `providers/live.py` still raises NotImplementedError. No scraping. |
+| D1 | Decided (Helsinki; Tavily web search, see above). Until the web provider is implemented on branch `web-search`, fixture sources only. No scraping. |
 | D2 | Only synthetic events in `data/eval/events.yaml` (SYN01-SYN04). |
 | D3 | Model ids read from `MODEL_NEWS`, `MODEL_FUNDAMENTALS`, `MODEL_WRITER`, `MODEL_CRITIC`; nothing hard-coded. Initial choice recorded above. |
 | D4 | Output language English. |
-| D5 | No M6 item implemented. |
+| D5 | M6 d approved in limited form (see above); no other M6 item. |
 | D6 | Pattern named "Reflection (generator-critic)". |
 
 ## Technical verification notes (2026-12-13)
