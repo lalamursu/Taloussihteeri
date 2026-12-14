@@ -88,6 +88,21 @@ async def analyze_event(
         result = build_result(run, outcome, registry, store)
         result.duration_s = round(time.monotonic() - started, 2)
         result.run_dir = str(run_dir)
+        result.evidence_mode = "web" if sources.web is not None else "fixture"
+        for record in result.web_searches:
+            run_logger.write(
+                {
+                    "author": "web_search",
+                    "type": "search",
+                    "tool": record.tool,
+                    "query": record.query,
+                    "start": record.start,
+                    "end": record.end,
+                    "kept": [r.url for r in record.kept],
+                    "dropped": [d.model_dump() for d in record.dropped],
+                    "error": record.error,
+                }
+            )
         run_logger.write(
             {
                 "author": "api",
@@ -150,6 +165,7 @@ def build_result(
         iterations=len(run.writer_outputs),
         llm_calls=run.llm_calls,
         error=outcome.error,
+        web_searches=list(store.web_searches),
     )
 
     final: WriterOutput | None = next(
@@ -224,8 +240,42 @@ async def smoke(settings: Settings) -> dict:
 
     Returns {"status": "skipped" | "ok" | "failed", "reason": str,
     "models": {model_id: {...}}}. Skips when LEHMUS_API_KEY is unset or the
-    endpoint cannot be reached (no VPN); never raises for those cases.
+    endpoint cannot be reached (no VPN); never raises for those cases. With
+    TAVILY_API_KEY set, also makes one web search and adds "web": {...}.
     """
+    web = await smoke_web(settings) if settings.tavily_api_key else None
+    report = await _smoke_models(settings)
+    if web is not None:
+        report["web"] = web
+        if not web["ok"] and report["status"] == "ok":
+            report["status"] = "failed"
+            report["reason"] = "web search failed"
+    return report
+
+
+async def smoke_web(settings: Settings) -> dict:
+    """One Tavily search over the release allowlist for the last 7 days."""
+    from talossihteeri.config import DEFAULT_WEB_DOMAINS, ConfigError
+    from talossihteeri.providers.base import DataSourceError
+    from talossihteeri.providers.web import make_web_search
+
+    try:
+        web = make_web_search(settings, {}, DEFAULT_WEB_DOMAINS)
+        end = dt.date.today()
+        response = await web.source.search(
+            "Nasdaq Helsinki", end - dt.timedelta(days=7), end, list(web.allowlist.releases)
+        )
+    except (ConfigError, DataSourceError) as exc:
+        return {"ok": False, "detail": str(exc)}
+    return {
+        "ok": True,
+        "kept": len(response.results),
+        "dropped": len(response.dropped),
+        "with_text": sum(1 for r in response.results if r.text),
+    }
+
+
+async def _smoke_models(settings: Settings) -> dict:
     import httpx
 
     from talossihteeri.config import ROLES, ConfigError

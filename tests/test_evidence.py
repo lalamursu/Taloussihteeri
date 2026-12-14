@@ -34,7 +34,7 @@ def news(id_, published="2026-01-13", title="TestCo Oyj issues profit warning"):
 
 class KindRegistrationTests(unittest.TestCase):
     def test_default_kinds(self):
-        self.assertEqual(default_store().kinds, ["news", "fin", "evt"])
+        self.assertEqual(default_store().kinds, ["news", "fin", "evt", "web"])
 
     def test_duplicate_kind_is_error(self):
         store = default_store()

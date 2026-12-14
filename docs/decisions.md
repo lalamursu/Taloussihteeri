@@ -11,16 +11,25 @@ table. Open decisions are in SPEC.md section 13.
 | 2026-12-14 | Price data downloaded from Nasdaq may be committed to the public repository under `data/fixtures/real/`. | The team checked the terms of use. |
 | 2026-12-14 | D3 (initial): all four agents use Gemma4 31B (`openai/jwwqblcgkizlhxjjbkcp`). May be revisited, e.g. a different model for the critic. | Worked with tool calling in the team's earlier assignment; passed the live smoke check and three live analyses on 2026-12-14. |
 | 2026-12-14 | Add a GitHub Actions workflow that runs the offline tests on Python 3.11 and 3.12 (`.github/workflows/tests.yml`). | Catches breakage on every push; needs no secrets because the live test skips itself. |
+| 2026-12-15 | Agents get their evidence from external web search (retrieval-augmented generation). Hand-collected real data is evaluation ground truth only and is never given to the agents. Prices for the trigger still come from the Nasdaq CSV files. | Finding the evidence is part of the task; agents that read the team's own curated material would only be tested on reasoning. Decided by Lauri. |
+| 2026-12-15 | D1 (data source): Tavily Search API for news and stock exchange releases, behind a new provider. Comparison in `docs/data-sources.md`. | Publish-date range filter, hard domain filter, 1,000 free searches a month. |
+| 2026-12-15 | Web search is limited to a domain allowlist in a config file (Finnish financial media, release distributors) plus the company's own domain(s) per watchlist item. | Less noise and a smaller prompt-injection surface. |
+| 2026-12-15 | Search results without a parseable publish date, or dated after the window end, are dropped; drops are logged with the reason and counted in evaluation. | Prevents look-ahead: a later article could reveal the answer. Same rule as the fixture provider. |
+| 2026-12-15 | fundamentals_agent also uses web search (releases: interim reports, profit warnings, guidance, insider transactions, dividends) instead of hand-collected figures. | Keeps hand-collected data out of the agents' input. |
+| 2026-12-15 | Evaluation: each real event is run once with web search. An extra metric records whether the search found the key evidence the team labelled (automatic URL/title match, humans confirm unclear cases). | Separates search failures from reasoning failures without a second set of Lehmus runs. |
+| 2026-12-15 | D5: M6 d approved in this limited form (web search for evidence only; no live price source, no scheduling). Cut-off: if it does not work by Wednesday 16.12 evening, it is left out and described in the report as future work. Feature freeze Thursday 17.12 stands. | Four days to the deadline. |
+| 2026-12-15 | Agents read the full text of the web results (Tavily `include_raw_content`), not only snippets. Texts are kept only in `runs/`. If runs are too slow, a setting limits the text length or lets the agent choose what to read. | Releases are short and the cause is often only in the body text; runs are stored locally, so copyright is not a concern. Decided by Lauri. |
+| 2026-12-15 | SPEC updated to version 1.2 for the above. Work happens on branch `web-search`, created from `main`; the Telegram bot stays post-course work on `telegram-bot`. | SPEC stays the single source of truth; unfinished work stays out of the submission branch. |
 
 ## Open decisions: interim defaults in use
 
 | ID | Interim default in the code |
 |---|---|
-| D1 | Decided (Helsinki, see above). Fixture sources only; `providers/live.py` still raises NotImplementedError. No scraping. |
+| D1 | Decided (Helsinki; Tavily web search, see above). Implemented as `--evidence web` (offline-tested; live run pending the Tavily key). Default stays `--evidence fixture`. No live price source; no scraping. |
 | D2 | Only synthetic events in `data/eval/events.yaml` (SYN01-SYN04). |
 | D3 | Model ids read from `MODEL_NEWS`, `MODEL_FUNDAMENTALS`, `MODEL_WRITER`, `MODEL_CRITIC`; nothing hard-coded. Initial choice recorded above. |
 | D4 | Output language English. |
-| D5 | No M6 item implemented. |
+| D5 | M6 d approved in limited form (see above); no other M6 item. |
 | D6 | Pattern named "Reflection (generator-critic)". |
 
 ## Technical verification notes (2026-12-13)
@@ -79,6 +88,54 @@ source under `.venv/lib/python3.12/site-packages/`.
   returned the review text and the `exit_loop` call in one response, as
   the instruction asks. The reject-then-revise path has only been exercised
   with the fake model so far.
+
+## Web search verification notes (2026-12-15)
+
+- **Tavily API.** Read from Tavily's documentation on 2026-12-15
+  (docs.tavily.com: search endpoint, API credits): `POST
+  https://api.tavily.com/search`, bearer key; `start_date`/`end_date`
+  (YYYY-MM-DD) filter by publish date; `include_published_date` adds
+  `published_date` (Tavily's estimate of publication or last update, RFC 822
+  form, may be null); `include_domains` is a hard filter by default (max
+  300); `include_raw_content` returns the page text in the same request, no
+  extra credit documented; basic search costs 1 credit; `max_results` 0-20.
+  Verified live on 2026-12-15 (see below).
+- **Own date check.** `filter_by_published_date` is not used: the provider
+  drops undated and out-of-window results itself, so the drops can be
+  counted per reason. Publish times with a zone are converted to
+  Europe/Helsinki before taking the date (a release at 00:30 Helsinki time
+  is 22:30 UTC the previous day).
+- **Async tools.** The web tools are `async def`: ADK 2.14.1 awaits
+  coroutine functions (`google/adk/tools/function_tool.py`), so a slow
+  search in one research agent does not block the other.
+- **Dropped results are never shown to agents**, only counted; a title
+  dated after the window could reveal the answer. Tested end to end.
+- **Full texts to writer and critic.** They get the full text of web
+  results cited in the research findings or in the current report, and the
+  title, date, URL and snippet of the rest (`EvidenceKind.brief_fn`), to keep
+  prompts bounded without hiding the cited sources.
+
+- **Live verification (2026-12-15).** `smoke` passed for the model and
+  for one web search. Probing real Helsinki cases showed: `topic: news`
+  finds almost no Finnish sources (so `general` is used); with
+  `include_domains`, many allowlisted pages come back without
+  `published_date` and `raw_content` although an unrestricted search
+  returns both for the same pages; `include_domains_mode: prefer` behaves
+  the same. Tavily's extract endpoint returned the date and text for all
+  six such pages in a test, so the provider now completes missing dates
+  and texts with one extract call per search; pages it cannot date are
+  still dropped. One page dated a day after the event was correctly
+  dropped. A full `--evidence web` analysis of the synthetic TESTCO event
+  (no such company exists) found nothing relevant and said so; one of a
+  real profit warning (Tokmanni, 2026-11-05) found the release and news
+  coverage and named the cause correctly.
+- **CLI log noise.** ADK logs a full traceback at ERROR level when a model
+  call fails although the pipeline reports the error in one line; the CLI
+  shows ADK's own logs only with `--log-level DEBUG` (SPEC 9.5).
+- **Allowlist.** `salkunrakentaja.fi` added (cited in the team's case
+  list). STT stories also appear in regional papers (for example sss.fi,
+  aamulehti.fi, kaleva.fi), and releases on `inderes.dk`; the team decides
+  whether to add them.
 
 ## Implementation choices within the spec
 

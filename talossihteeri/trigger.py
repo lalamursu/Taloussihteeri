@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 MIN_WINDOW_DAYS = 1
 MAX_WINDOW_DAYS = 20
 
-_ITEM_KEYS = {"ticker", "index", "threshold_pct", "window_days"}
+_ITEM_KEYS = {"ticker", "index", "threshold_pct", "window_days", "name", "domains"}
 _DEFAULT_KEYS = {"index", "threshold_pct", "window_days"}
 
 
@@ -96,6 +96,10 @@ def parse_watchlist(data: Any) -> Watchlist:
             )
         if index is not None and (not isinstance(index, str) or not index.strip()):
             errors.append(f"{where}: index must be a non-empty string or omitted")
+        name = raw.get("name")
+        if name is not None and (not isinstance(name, str) or not name.strip()):
+            errors.append(f"{where}: name must be a non-empty string or omitted")
+        domains = _parse_domains(raw.get("domains"), where, errors)
         if not any(e.startswith(where) for e in errors):
             items.append(
                 WatchItem(
@@ -103,11 +107,30 @@ def parse_watchlist(data: Any) -> Watchlist:
                     index=index.strip() if isinstance(index, str) else None,
                     threshold_pct=float(threshold),
                     window_days=window,
+                    name=name.strip() if isinstance(name, str) else None,
+                    domains=domains,
                 )
             )
     if errors:
         raise WatchlistError("invalid watchlist:\n  " + "\n  ".join(errors))
     return Watchlist(items=items)
+
+
+def _parse_domains(value: Any, where: str, errors: list[str]) -> list[str]:
+    from talossihteeri.providers.web import normalize_domain
+
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        errors.append(f"{where}: domains must be a list of host names")
+        return []
+    domains = []
+    for entry in value:
+        try:
+            domains.append(normalize_domain(entry))
+        except ValueError as exc:
+            errors.append(f"{where}: domains: {exc}")
+    return domains
 
 
 def load_watchlist(path: Path | str) -> Watchlist:

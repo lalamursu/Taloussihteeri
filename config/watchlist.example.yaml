@@ -8,4 +8,6 @@ items:
   - ticker: TESTCO
     threshold_pct: 4.0
     window_days: 2
+    name: TestCo Oyj            # optional, used in web search queries
+    domains: [testco.example]   # optional, company's own site for web search
   - ticker: TESTCO2     # uses defaults

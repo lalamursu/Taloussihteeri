@@ -23,6 +23,8 @@ from talossihteeri.schemas import (
     EvidenceItem,
     NewsItem,
     QuarterFigures,
+    WebResult,
+    WebSearchRecord,
 )
 
 _KIND_RE = re.compile(r"^[a-z]+$")
@@ -49,6 +51,9 @@ class EvidenceKind:
     key_fn: Callable[[Any], str]
     date_fn: Callable[[Any], dt.date]
     display_fn: Callable[[Any], Display]
+    # Optional: the item's data without bulky fields (for example a full page
+    # text), used in prompts for items that were not cited (SPEC 7.6).
+    brief_fn: Callable[[dict[str, Any]], dict[str, Any]] | None = None
 
 
 def evidence_window(event: Event) -> tuple[dt.date, dt.date]:
@@ -68,6 +73,9 @@ class EvidenceStore:
     def __init__(self) -> None:
         self._kinds: dict[str, EvidenceKind] = {}
         self._items: dict[str, EvidenceItem] = {}
+        # Web searches made by tools in this run, with kept and dropped
+        # results (SPEC 7.6); copied into AnalysisResult for evaluation.
+        self.web_searches: list[WebSearchRecord] = []
 
     # --- kinds ---------------------------------------------------------
 
@@ -129,19 +137,28 @@ class EvidenceStore:
         start, end = evidence_window(event)
         return start <= item.date <= end
 
-    def render_for_prompt(self) -> str:
-        """All raw evidence as delimited JSON lines for an instruction."""
+    def render_for_prompt(self, full_ids: set[str] | None = None) -> str:
+        """All raw evidence as delimited JSON lines for an instruction.
+
+        With `full_ids`, items not in the set are shown in brief form if
+        their kind defines one (web results without the page text).
+        """
         if not self._items:
             return f"{DATA_BEGIN}\n(no evidence items were returned by the tools)\n{DATA_END}"
-        lines = [
-            strip_markers(
-                json.dumps(
-                    {"evidence_id": e.evidence_id, "date": e.date.isoformat(), **e.data},
-                    ensure_ascii=False,
+        lines = []
+        for e in self.items():
+            data = e.data
+            brief_fn = self._kinds[e.kind].brief_fn
+            if full_ids is not None and e.evidence_id not in full_ids and brief_fn:
+                data = brief_fn(data)
+            lines.append(
+                strip_markers(
+                    json.dumps(
+                        {"evidence_id": e.evidence_id, "date": e.date.isoformat(), **data},
+                        ensure_ascii=False,
+                    )
                 )
             )
-            for e in self.items()
-        ]
         return "\n".join([DATA_BEGIN, *lines, DATA_END])
 
 
@@ -168,12 +185,24 @@ def _evt_display(item: CorporateEvent) -> Display:
     )
 
 
+def _web_display(item: WebResult) -> Display:
+    return Display(title=item.title, date=item.published, url=item.url)
+
+
+def _web_brief(data: dict[str, Any]) -> dict[str, Any]:
+    brief = {k: v for k, v in data.items() if k != "text"}
+    if data.get("text"):
+        brief["text"] = "(full text omitted: not cited in the findings)"
+    return brief
+
+
 DEFAULT_KINDS = (
     EvidenceKind("news", lambda n: n.id, lambda n: n.published, _news_display),
     EvidenceKind(
         "fin", lambda q: q.period_end.isoformat(), lambda q: q.report_date, _fin_display
     ),
     EvidenceKind("evt", lambda e: e.id, lambda e: e.date, _evt_display),
+    EvidenceKind("web", lambda w: w.id, lambda w: w.published, _web_display, _web_brief),
 )
 
 

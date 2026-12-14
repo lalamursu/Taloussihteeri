@@ -1,0 +1,28 @@
+# Domain allowlist for web search (SPEC 7.6). Bare host names; subdomains
+# are included (cision.com also covers news.cision.com). The team maintains
+# this list. The company's own site comes from the watchlist item's
+# `domains` (or `company_domains` in data/eval/events.yaml) and is added to
+# both lists.
+
+# news_agent searches news + releases.
+news:
+  - kauppalehti.fi
+  - arvopaperi.fi
+  - talouselama.fi
+  - inderes.fi
+  - yle.fi
+  - hs.fi
+  - is.fi
+  - iltalehti.fi
+  - mtvuutiset.fi
+  - salkunrakentaja.fi
+  - reuters.com
+
+# fundamentals_agent searches releases only: stock exchange releases,
+# interim reports, profit warnings, managers' transactions, dividends.
+releases:
+  - nasdaq.com
+  - globenewswire.com
+  - cision.com
+  - mfn.se
+  - oam.fi

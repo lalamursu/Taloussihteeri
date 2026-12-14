@@ -110,6 +110,7 @@ class ScriptedLlm(BaseLlm):
 
 _TOOL_ARGS_RE = re.compile(r'Call (\w+) with ((?:\w+="[^"]*"(?:, )?)+)')
 _ARG_RE = re.compile(r'(\w+)="([^"]*)"')
+_WEB_TOOL_RE = re.compile(r'(search_web_news|search_releases), start_date="([^"]+)", end_date="([^"]+)"')
 _EVIDENCE_ID_RE = re.compile(r'"evidence_id": "([^"]+)"')
 _EVENT_ID_RE = re.compile(r'"event_id" must be "([^"]+)"')
 
@@ -137,6 +138,11 @@ class RuleFake(BaseLlm):
         planned = [
             (name, dict(_ARG_RE.findall(args)))
             for name, args in _TOOL_ARGS_RE.findall(instruction)
+        ]
+        # Web mode instructions (SPEC 7.6): one search with a fixed query.
+        planned += [
+            (name, {"query": "company news", "start_date": start, "end_date": end})
+            for name, start, end in _WEB_TOOL_RE.findall(instruction)
         ]
         done = function_responses(request)
         if len(done) < len(planned):

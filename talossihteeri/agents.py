@@ -29,8 +29,15 @@ from talossihteeri.instructions import (
     make_critic_instruction,
     make_writer_instruction,
     news_instruction,
+    web_news_instruction,
+    web_releases_instruction,
 )
-from talossihteeri.tools import make_fundamentals_tools, make_news_tools
+from talossihteeri.tools import (
+    make_fundamentals_tools,
+    make_news_tools,
+    make_web_news_tools,
+    make_web_release_tools,
+)
 
 if TYPE_CHECKING:
     from talossihteeri.config import Settings
@@ -56,12 +63,20 @@ def _common_kwargs() -> dict:
 def build_news_agent(
     sources: "Sources", settings: "Settings", evidence_store: "EvidenceStore"
 ) -> LlmAgent:
+    # With web search configured (SPEC 7.6) the agent searches the web;
+    # otherwise it reads the fixture news source.
+    if sources.web is not None:
+        instruction = web_news_instruction
+        tools = make_web_news_tools(sources.web, evidence_store)
+    else:
+        instruction = news_instruction
+        tools = make_news_tools(sources, evidence_store)
     return LlmAgent(
         name=research_agent_name("news"),
         model=settings.model_for("news"),
         description="Finds news and company releases that could explain the move.",
-        instruction=news_instruction,
-        tools=make_news_tools(sources, evidence_store),
+        instruction=instruction,
+        tools=tools,
         output_key="news_findings",
         **_common_kwargs(),
     )
@@ -70,12 +85,18 @@ def build_news_agent(
 def build_fundamentals_agent(
     sources: "Sources", settings: "Settings", evidence_store: "EvidenceStore"
 ) -> LlmAgent:
+    if sources.web is not None:
+        instruction = web_releases_instruction
+        tools = make_web_release_tools(sources.web, evidence_store)
+    else:
+        instruction = fundamentals_instruction
+        tools = make_fundamentals_tools(sources, evidence_store)
     return LlmAgent(
         name=research_agent_name("fundamentals"),
         model=settings.model_for("fundamentals"),
         description="Reports relevant quarterly figures and corporate events.",
-        instruction=fundamentals_instruction,
-        tools=make_fundamentals_tools(sources, evidence_store),
+        instruction=instruction,
+        tools=tools,
         output_key="fundamentals_findings",
         **_common_kwargs(),
     )
