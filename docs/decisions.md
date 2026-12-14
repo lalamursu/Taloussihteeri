@@ -7,6 +7,8 @@ table. Open decisions are in SPEC.md section 13.
 
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-14 | D1: market is Nasdaq Helsinki. Data is collected by hand into `data/fixtures/real/`; no live data source is implemented. | Material events are mandatory stock exchange releases (MAR), the team can judge Finnish news, and models are less likely to remember Helsinki companies than large US companies. Sources may be in Finnish; English release versions are preferred where they exist. |
+| 2026-12-14 | Price data downloaded from Nasdaq may be committed to the public repository under `data/fixtures/real/`. | The team checked the terms of use. |
 | 2026-12-14 | D3 (initial): all four agents use Gemma4 31B (`openai/jwwqblcgkizlhxjjbkcp`). May be revisited, e.g. a different model for the critic. | Worked with tool calling in the team's earlier assignment; passed the live smoke check and three live analyses on 2026-12-14. |
 | 2026-12-14 | Add a GitHub Actions workflow that runs the offline tests on Python 3.11 and 3.12 (`.github/workflows/tests.yml`). | Catches breakage on every push; needs no secrets because the live test skips itself. |
 
@@ -14,7 +16,7 @@ table. Open decisions are in SPEC.md section 13.
 
 | ID | Interim default in the code |
 |---|---|
-| D1 | Fixture sources only; `providers/live.py` raises NotImplementedError. No scraping. |
+| D1 | Decided (Helsinki, see above). Fixture sources only; `providers/live.py` still raises NotImplementedError. No scraping. |
 | D2 | Only synthetic events in `data/eval/events.yaml` (SYN01-SYN04). |
 | D3 | Model ids read from `MODEL_NEWS`, `MODEL_FUNDAMENTALS`, `MODEL_WRITER`, `MODEL_CRITIC`; nothing hard-coded. Initial choice recorded above. |
 | D4 | Output language English. |
