@@ -26,6 +26,7 @@ table. Open decisions are in SPEC.md section 13.
 | 2026-12-15 | Cases 4 and 18 (Hiab) are merged into one event. The buyback announcement (22.10, 18:35) is named in `expected_cause` and judged by hand in the `labels.csv` note; no new field before the feature freeze. | Each entry is a separate analysis, so the same move would be counted twice. Decided by the team. |
 | 2026-12-15 | Exel Composites: only case 8 (4.11) is kept; case 11 is dropped. | One case per company; follows the checked case list. Decided by Juuso. |
 | 2026-12-15 | Case 19 (Nokia 13.11) is dropped. | The cause is inferred, not stated by a source. Decided by the team. |
+| 2026-12-15 | Type C stocks: Neste (NESTE) for 20.11 (-5.87 %, OMXH25 -3.04 %, relative -2.84 pp; default threshold 5.0) and Elisa (ELISA) for 26.11 (+2.10 %, OMXH25 +2.18 %, relative -0.09 pp; `threshold_pct` 2.0). Closes the type C decision above. | Both pass the relative-move rule on Nasdaq closes; team members found no company news in the evidence windows (Neste 16.-20.11, Elisa November). Neste fell about twice as much as the index and drifted lower all week, so it is a weak market-wide case; the report says so. Elisa is also control case 16 (31.7-14.8). Rejected: Nokia and Bittium (moved far more than the index), Metso (fails the rule on 20.11; release on 18.11; tender offer running on 26.11), Wärtsilä for 26.11 (press release on 25.11 inside the window). The 2.0 threshold is set after seeing the move; it only decides whether the agents run. Decided by the team. |
 
 ## Open decisions: interim defaults in use
 
