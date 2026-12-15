@@ -20,19 +20,21 @@ table. Open decisions are in SPEC.md section 13.
 | 2026-12-15 | D5: M6 d approved in this limited form (web search for evidence only; no live price source, no scheduling). Cut-off: if it does not work by Wednesday 16.12 evening, it is left out and described in the report as future work. Feature freeze Thursday 17.12 stands. | Four days to the deadline. |
 | 2026-12-15 | Agents read the full text of the web results (Tavily `include_raw_content`), not only snippets. Texts are kept only in `runs/`. If runs are too slow, a setting limits the text length or lets the agent choose what to read. | Releases are short and the cause is often only in the body text; runs are stored locally, so copyright is not a concern. Decided by Lauri. |
 | 2026-12-15 | SPEC updated to version 1.2 for the above. Work happens on branch `web-search`, created from `main`; the Telegram bot stays post-course work on `telegram-bot`. | SPEC stays the single source of truth; unfinished work stays out of the submission branch. |
-| 2026-12-15 | Evaluation case list (checked list of 19 cases): Exel Composites is case 11 (24.9.2026); case 8 is dropped. | One case per company; case 11 has a clear insider release. Decided by Lauri. |
-| 2026-12-15 | Tokmanni (case 1) is a development case: it was used to tune the web search before the labels were written, so it is reported separately and not counted in the evaluation metrics. | A case seen during tuning would flatter the results. Decided by Lauri. |
-| 2026-12-15 | Hiab cases 4 and 18 are the same event and are merged into one evaluation case. | Avoids counting one event twice. Decided by Lauri. |
-| 2026-12-15 | Nokia (case 19) is dropped. | Decided by Lauri. |
+| 2026-12-15 | Development cases: the Tokmanni (5.11) and Componenta (8.-15.12) live checks were used to tune the system. Tokmanni stays in the evaluation set but is reported separately as a development case and left out of the headline numbers; the same applies to the Componenta 8.-15.12 run. | SPEC 14.1 requires labels before any run; these were run and tuned on first. Decided by the team. |
+| 2026-12-15 | Case 10 (Componenta 19.11) is kept. Case 10 has not been run. The report notes that the company was seen during development: the live test on 8.-15.12 read the 10.12 release that refers to the 19.11 order, and adding `sttinfo.fi` to the allowlist and the date-from-text change came from that test. | The test was a different event and the tuning was general, but the overlap is disclosed. STT Info is a general Finnish release distributor and belongs on the list anyway. Decided by the team. |
+| 2026-12-15 | Type C (market-wide): for each day pick a large stock whose relative move is under half of its own move, and set a lower `threshold_pct` (e.g. 2.5 %) for that event. If none is found by 16.12, type C is dropped and listed as a limitation. | The original candidates moved 2-5x the index. The threshold is chosen after seeing the move; it only decides whether the agents run, and the report says so. Decided by the team. |
+| 2026-12-15 | Cases 4 and 18 (Hiab) are merged into one event. The buyback announcement (22.10, 18:35) is named in `expected_cause` and judged by hand in the `labels.csv` note; no new field before the feature freeze. | Each entry is a separate analysis, so the same move would be counted twice. Decided by the team. |
+| 2026-12-15 | Exel Composites: only case 8 (4.11) is kept; case 11 is dropped. | One case per company; follows the checked case list. Decided by Juuso. Replaces an earlier entry of the same day that kept case 11 (24.9) instead. |
+| 2026-12-15 | Case 19 (Nokia 13.11) is dropped. | The cause is inferred, not stated by a source. Decided by the team. |
+| 2026-12-15 | Type C stocks: Neste (NESTE) for 20.11 (-5.87 %, OMXH25 -3.04 %, relative -2.84 pp; default threshold 5.0) and Elisa (ELISA) for 26.11 (+2.10 %, OMXH25 +2.18 %, relative -0.09 pp; `threshold_pct` 2.0). Closes the type C decision above. | Both pass the relative-move rule on Nasdaq closes; team members found no company news in the evidence windows (Neste 16.-20.11, Elisa November). Neste fell about twice as much as the index and drifted lower all week, so it is a weak market-wide case; the report says so. Elisa is also control case 16 (31.7-14.8). Rejected: Nokia and Bittium (moved far more than the index), Metso (fails the rule on 20.11; release on 18.11; tender offer running on 26.11), Wärtsilä for 26.11 (press release on 25.11 inside the window). The 2.0 threshold is set after seeing the move; it only decides whether the agents run. Decided by the team. |
 | 2026-12-15 | Novelty rule for writer and critic: if the cited news was published before the price window, its text dates the same event before the window, or it only confirms an earlier announcement ("as previously communicated", "authorised on ..."), the claim says so and confidence is at most "medium"; otherwise the critic marks evidence support at most "partly". Added before any evaluation run; the instructions are not changed after the first run. | In the Componenta live test (8.-15.12.) the critic accepted, with high confidence, a release that only confirmed an order announced on 19.11. A repeat is still reported, not rejected, because a follow-up release can be real news. Decided by Lauri. |
-| 2026-12-15 | Componenta case 10 (19.11.2026) stays in the evaluation. The report notes that the company was seen during development: the live test on 8.-15.12. read the 10.12 release that refers to the 19.11 order, and the sttinfo.fi and date-from-text changes came from that test. | The test was a different event; the tuning was general, but the overlap is disclosed. Decided by Lauri. |
 
 ## Open decisions: interim defaults in use
 
 | ID | Interim default in the code |
 |---|---|
 | D1 | Decided (Helsinki; Tavily web search, see above). Implemented as `--evidence web` (offline-tested; live run pending the Tavily key). Default stays `--evidence fixture`. No live price source; no scraping. |
-| D2 | Only synthetic events in `data/eval/events.yaml` (SYN01-SYN04). |
+| D2 | Only synthetic events in `data/eval/events.yaml` (SYN01-SYN04). Real cases are being checked; decisions on the case list are recorded above (15.12). |
 | D3 | Model ids read from `MODEL_NEWS`, `MODEL_FUNDAMENTALS`, `MODEL_WRITER`, `MODEL_CRITIC`; nothing hard-coded. Initial choice recorded above. |
 | D4 | Output language English. |
 | D5 | M6 d approved in limited form (see above); no other M6 item. |
@@ -172,10 +174,21 @@ Componenta 2026-12-08..15 (+8.55 %, move given by Lauri, no price file).
   system's voice and predictions are always removed. Writer and critic
   instructions say the same. The team should review the pattern lists in
   `render.py`.
-- **Result.** Componenta: the agents found the confirmed EUR 155 million
-  order from the Finnish Defence Forces (STT Info release 10.12.2026, high
-  confidence) and OP's small-cap pick list (medium). Tokmanni still correct
-  after the changes.
+- **Result.** Componenta: the agents cited the STT Info release of
+  10.12.2026 confirming a EUR 155 million order from the Finnish Defence
+  Forces (high confidence) and OP's small-cap pick list (medium). Tokmanni
+  still correct after the changes.
+- **Correction (2026-12-15, evening).** The order was first announced as
+  inside information on 19.11.2026 (case 10 in the team's case list),
+  outside the 8.-15.12 evidence window; the 10.12 release only confirmed
+  the deal. A confirmation of news that had been public for three weeks is
+  a doubtful cause of the 8.-15.12 move, yet the critic accepted it with
+  high confidence. Confirmed against the run's `artifacts.json`
+  (`runs/analyze_20261215_012113/`, kept locally by a team member): the
+  cited release itself says the Defence Forces were authorised to place
+  the order on 19 November 2026 and "As previously communicated". The move
+  was given by hand (no price file), so the trigger was not exercised
+  either.
 - **Nasdaq feed (not done).** Nasdaq's public RSS feeds carry exchange
   notices and Nasdaq's own news, not company announcements, with no history
   or documented terms (details in `docs/data-sources.md` 2.2). Reading

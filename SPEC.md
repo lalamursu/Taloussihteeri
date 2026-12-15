@@ -674,8 +674,8 @@ per-domain critics are needed.
 - Tools: `get_financials(ticker, as_of)`, `get_corporate_events(ticker, start_date, end_date)`.
 - Web mode tool: `search_releases(query, start_date, end_date)` over the
   `releases` allowlist (interim reports, profit warnings, guidance changes,
-  insider transactions, dividends). Figures come only from result titles
-  and snippets; no own calculations.
+  insider transactions, dividends). Figures come only from the results
+  the tool returns (full page texts, 7.6); no own calculations.
 - Output (`output_key="fundamentals_findings"`): the common `Findings` schema (9.1).
 - Stop: same as 9.1.
 - Guardrails: no own calculations; figures come from tools; no valuation.

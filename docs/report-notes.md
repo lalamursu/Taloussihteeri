@@ -118,14 +118,22 @@ sections 1-11.
   the agents found the release on Cision and Inderes and news on HS and
   Iltalehti by themselves and named the guidance cut and its reasons; the
   critic approved in round 1; 6 LLM calls, 2 searches, 52 s.
-- Second live check (2026-12-15, Componenta +8.55 % over 8.-15.12.): the
-  first run missed the key release; fixes (short queries, STT Info on the
-  allowlist, date from a publication stamp, advice check that keeps
-  attributed analyst actions) led to the agents finding the EUR 155 million
-  Finnish Defence Forces order (STT Info release 10.12.2026) and OP's pick
-  list. Lesson for the report: web search coverage of small companies'
-  releases is uneven, and checks built for safety (date rule, advice check)
-  need tuning against real cases.
+- Second live check (2026-12-15, Componenta +8.55 % over 8.-15.12., move
+  given by hand, no price file): the first run missed the STT Info release;
+  after the fixes (short queries, STT Info on the allowlist, date from a
+  publication stamp, advice check that keeps attributed analyst actions)
+  the agents cited the 10.12.2026 release confirming the EUR 155 million
+  Finnish Defence Forces order (high confidence) and OP's pick list
+  (medium). The order itself had been announced as inside information on
+  19.11.2026, outside the evidence window, so the confirmation is a
+  doubtful cause of this move, and the critic accepted it anyway (see
+  docs/decisions.md, correction of 15.12). Lessons for the report: web
+  search coverage of small companies' releases is uneven; checks built for
+  safety (date rule, advice check) need tuning against real cases; and the
+  critic did not catch a cited release that repeats older news before the
+  novelty rule (next item) was added. Tokmanni and Componenta were used to tune the system, so both are reported as
+  development cases, separately from the headline evaluation numbers
+  (docs/decisions.md, 15.12).
 - Novelty rule (2026-12-15, before any evaluation run): in the Componenta
   check the critic had accepted the 10.12 confirmation with high confidence,
   although the order was first announced on 19.11. First version of the rule
