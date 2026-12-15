@@ -95,5 +95,18 @@ class RegistryTests(unittest.TestCase):
         self.assertIn("[fundamentals_findings]", critic_text)
 
 
+    def test_writer_and_critic_instructions_include_novelty_rule(self):
+        run = RunState(event=TESTCO_DOWN, store=default_store(), registry=registry_with_dummy())
+        ctx = StateContext({})
+        writer_text = make_writer_instruction(run)(ctx)
+        critic_text = make_critic_instruction(run)(ctx)
+        self.assertIn("- Novelty: before you set confidence", writer_text)
+        self.assertIn("dates the same event", writer_text)
+        self.assertIn('never "high"', writer_text)
+        self.assertIn("- Novelty (part of evidence_supports_claim, not a separate field)", critic_text)
+        self.assertIn("as previously communicated", critic_text)
+        self.assertIn("dates the same event", critic_text)
+        self.assertIn('at most "partly"', critic_text)
+
 if __name__ == "__main__":
     unittest.main()

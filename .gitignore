@@ -1,5 +1,6 @@
 # Secrets
 .env
+downloads/
 
 # Run output
 runs/
