@@ -166,10 +166,18 @@ Componenta 2026-12-08..15 (+8.55 %, move given by Lauri, no price file).
   system's voice and predictions are always removed. Writer and critic
   instructions say the same. The team should review the pattern lists in
   `render.py`.
-- **Result.** Componenta: the agents found the confirmed EUR 155 million
-  order from the Finnish Defence Forces (STT Info release 10.12.2026, high
-  confidence) and OP's small-cap pick list (medium). Tokmanni still correct
-  after the changes.
+- **Result.** Componenta: the agents cited the STT Info release of
+  10.12.2026 confirming a EUR 155 million order from the Finnish Defence
+  Forces (high confidence) and OP's small-cap pick list (medium). Tokmanni
+  still correct after the changes.
+- **Correction (2026-12-15, evening).** The order was first announced as
+  inside information on 19.11.2026 (case 10 in the team's case list),
+  outside the 8.-15.12 evidence window; the 10.12 release only confirmed
+  the deal. A confirmation of news that had been public for three weeks is
+  a doubtful cause of the 8.-15.12 move, yet the critic accepted it with
+  high confidence. Not checked against the run's `artifacts.json`, which is
+  not in the repository. The move was given by hand (no price file), so
+  the trigger was not exercised either.
 - **Nasdaq feed (not done).** Nasdaq's public RSS feeds carry exchange
   notices and Nasdaq's own news, not company announcements, with no history
   or documented terms (details in `docs/data-sources.md` 2.2). Reading

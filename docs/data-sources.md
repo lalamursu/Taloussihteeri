@@ -1,7 +1,11 @@
 # External data sources: comparison and recommendation
 
-Status: proposal, 2026-12-14. Nothing here is decided; the choices in
-section 4 are for the team to make and record in `docs/decisions.md`.
+Status: background comparison written on 2026-12-14, before the
+decisions. Decided since then (`docs/decisions.md`, SPEC 1.2): Tavily web
+search for news and releases; prices from Nasdaq CSV files committed by
+hand; no live price source. The other recommendations in section 4
+(EODHD, a Nasdaq release feed, an archive) were not adopted for the course
+project and remain notes for post-course work.
 Facts were read from the vendors' own pages on 2026-12-14 unless marked
 otherwise. Prices and limits change: check them again before paying.
 
@@ -115,9 +119,8 @@ Running cost: €0 for development (free tiers); about €20/month for real use
   Ask EODHD support. Every price vendor has the same question.
 - **Historical releases.** Is there a permitted machine-readable route to
   releases by date range (OAM, Nasdaq), or is EODHD News enough?
-- **SPEC.** SPEC 1.1 has the agents read fixture files and evaluates on
-  them; section 1 above describes the intended design. SPEC sections 3.3,
-  7 and 14 and decision D1 need updating before implementation.
+- **SPEC.** Done: SPEC 1.2 (15.12.2026) describes web search evidence and
+  records decision D1.
 
 ## 6. Architecture consequences
 
