@@ -126,6 +126,18 @@ sections 1-11.
   list. Lesson for the report: web search coverage of small companies'
   releases is uneven, and checks built for safety (date rule, advice check)
   need tuning against real cases.
+- Novelty rule (2026-12-15, before any evaluation run): in the Componenta
+  check the critic had accepted the 10.12 confirmation with high confidence,
+  although the order was first announced on 19.11. First version of the rule
+  (only explicit repeat wording such as "as previously communicated") did not
+  change the result: the release says the deal was "confirmed today" and
+  dates the authorisation to 19 November. Second version (the text dates the
+  same event before the window, or only confirms an earlier announcement):
+  the claim named the 19.11 date and the 10.12 confirmation with medium
+  confidence; OP's pick list, new in the window, stayed high. Tokmanni
+  regression check: unchanged, high confidence, round 1. Componenta case 10
+  of the evaluation set (19.11) stays in, with the note that the company was
+  seen during development.
 - Limitation: Tavily's index does not hold every release; Nasdaq offers no
   public feed of company announcements with history (checked 15.12.).
 - Results on real events: to be added after the evaluation run (DoD item).
@@ -149,6 +161,19 @@ sections 1-11.
 | Telegram misuse | Send-only, only to `TELEGRAM_CHAT_ID`; incoming messages are not read. |
 | Copyright | Fixtures and `events.yaml` contain no full texts (title, date, URL only). Web page texts are read at run time and kept only in the git-ignored `runs/`. |
 | Cost / runaway loops | Loop max 3 rounds; `MAX_LLM_CALLS_PER_RUN` (ADK RunConfig); per-request timeout with one retry; at most 4 tool calls per research agent (at most 8 Tavily searches, about 16 credits, per analysis). |
+
+## Future work (after the course)
+
+- Telegram bot with user management (own branch `telegram-bot`; decisions in the
+  bot branch).
+- Company website suggested automatically when a stock is added to the
+  watchlist: one web search ("<company> investors"), the system proposes the
+  domain and the user confirms it before it enters the watchlist. Not automatic
+  without confirmation, because the domain list is a safety boundary: a domain
+  taken straight from search results would let the web decide what is trusted,
+  and the top result is often a media or broker page, not the company's own
+  site. A natural place is the bot's "add stock" dialogue. The evaluation's key
+  evidence metric shows how much a missing company domain matters.
 
 ## AI use
 

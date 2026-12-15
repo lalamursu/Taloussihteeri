@@ -701,7 +701,10 @@ per-domain critics are needed.
 - Guardrails: every claim cites at least one evidence ID; no recommendations,
   valuations or predictions; "no company-specific cause found" is a valid and
   preferred answer when evidence is missing; if the move roughly matches the
-  index, say so.
+  index, say so; if the cited news was published before the price window,
+  its text dates the same event before the window, or it only confirms an
+  earlier announcement, the claim says so and its confidence is at
+  most "medium" (novelty rule, decided 15.12.2026).
 - Tools: none in the base version. Optional M6: AgentTool wrappers around fresh
   instances of news_agent and fundamentals_agent for follow-up questions. New
   evidence from follow-ups is registered in the same EvidenceStore.
@@ -732,6 +735,11 @@ per-domain critics are needed.
   and no advice or prediction is present; or when the report states no
   company-specific cause and the evidence indeed contains nothing relevant.
 - Guardrails: checklist only, no scores; does not write the analysis itself.
+- Novelty check (part of `evidence_supports_claim`, no new field): if the cited
+  news was published before the price window, its text dates the same event
+  before the window, or it only confirms an earlier announcement, and the claim does not say so or has confidence "high",
+  `evidence_supports_claim` is at most "partly". A repeat is not rejected as a
+  cause; it is reported as a repeat.
 - Tool: ADK's built-in `exit_loop` (verify import path in the installed version).
 
 ### 9.5 Limits

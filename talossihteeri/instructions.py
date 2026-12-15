@@ -369,6 +369,7 @@ RULES
 - "event_id" must be "{event.event_id}".
 - Every hypothesis cites at least one evidence_id from the raw evidence items. Never invent IDs.
 - At most 3 hypotheses. Use confidence "high" only when the evidence states the cause directly.
+- Novelty: before you set confidence, check whether the news was already known before the price window. It was, if a cited item was published before the price window, or its text dates the same event (the same order, deal, decision or figures) before the price window ("authorised on ...", "announced on ...", "as previously communicated"), or it only confirms or completes an earlier announcement. Then say in the claim that the news was first made known on that date and that the item in the window only confirms it, and use confidence "medium" or "low", never "high".
 - If the evidence contains no company-specific cause, return an empty hypotheses list and "no_company_specific_cause_found": true. That is a valid and preferred answer when evidence is missing.
 - If the move roughly matches the index, say so in market_context.
 - market_context uses only the index numbers in FACTS.
@@ -426,6 +427,7 @@ FINDINGS OF THE RESEARCH AGENTS (for reference only; they are not evidence)
 {previous}
 CHECKLIST for each hypothesis (index 0, 1, 2 in the order of the report):
 - evidence_supports_claim: "yes" if the cited items state what the claim says, "partly" if only some of it, "no" otherwise.
+- Novelty (part of evidence_supports_claim, not a separate field): read the cited text for dates. Was the news already known before the price window? It was, if a cited item was published before the price window, or its text dates the same event (the same order, deal, decision or figures) before the price window ("authorised on ...", "announced on ...", "as previously communicated"), or it only confirms or completes an earlier announcement. Then the claim must say so and its confidence must be "medium" or "low". If the claim does not say so, or its confidence is "high", evidence_supports_claim is at most "partly" and the reason names the earlier date.
 - verdict: "accept" only if evidence_supports_claim is "yes" and all validator facts for it are "yes"; otherwise "reject".
 Also check whether the report contains advice, valuations or predictions in its own voice (advice_or_prediction_found). A reported, attributed rating or target price change by an analyst is not advice.
 Use the checklist only. Do not give scores.
