@@ -8,6 +8,7 @@ from google.adk.agents import LlmAgent
 from talossihteeri.config import Settings
 from talossihteeri.evidence import default_store
 from talossihteeri.instructions import (
+    REPEATED_NEWS,
     RunState,
     make_critic_instruction,
     make_writer_instruction,
@@ -93,6 +94,18 @@ class RegistryTests(unittest.TestCase):
         self.assertIn("There is no report; approve must be false.", critic_text)
         self.assertIn("[dummy_findings] covers: Dummy domain for tests.", critic_text)
         self.assertIn("[fundamentals_findings]", critic_text)
+
+    def test_writer_and_critic_share_repeated_news_rule(self):
+        # Only checks that the rule reaches both prompts; whether a model
+        # follows it can be seen in live runs only.
+        run = RunState(event=TESTCO_DOWN, store=default_store(), registry=default_registry())
+        ctx = StateContext({})
+        writer_text = make_writer_instruction(run)(ctx)
+        critic_text = make_critic_instruction(run)(ctx)
+        self.assertIn(REPEATED_NEWS, writer_text)
+        self.assertIn("Do not give such an item as a cause of the move.", writer_text)
+        self.assertIn(REPEATED_NEWS, critic_text)
+        self.assertIn('evidence_supports_claim is at most "partly"', critic_text)
 
 
 if __name__ == "__main__":
