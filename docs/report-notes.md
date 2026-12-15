@@ -131,8 +131,9 @@ sections 1-11.
   search coverage of small companies' releases is uneven; checks built for
   safety (date rule, advice check) need tuning against real cases; and the
   critic does not catch a cited release that repeats older news. Tokmanni
-  and Componenta were used to tune the system, which matters for how the
-  evaluation set is chosen.
+  and Componenta were used to tune the system, so both are reported as
+  development cases, separately from the headline evaluation numbers
+  (docs/decisions.md, 15.12).
 - Limitation: Tavily's index does not hold every release; Nasdaq offers no
   public feed of company announcements with history (checked 15.12.).
 - Results on real events: to be added after the evaluation run (DoD item).

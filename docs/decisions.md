@@ -20,13 +20,19 @@ table. Open decisions are in SPEC.md section 13.
 | 2026-12-15 | D5: M6 d approved in this limited form (web search for evidence only; no live price source, no scheduling). Cut-off: if it does not work by Wednesday 16.12 evening, it is left out and described in the report as future work. Feature freeze Thursday 17.12 stands. | Four days to the deadline. |
 | 2026-12-15 | Agents read the full text of the web results (Tavily `include_raw_content`), not only snippets. Texts are kept only in `runs/`. If runs are too slow, a setting limits the text length or lets the agent choose what to read. | Releases are short and the cause is often only in the body text; runs are stored locally, so copyright is not a concern. Decided by Lauri. |
 | 2026-12-15 | SPEC updated to version 1.2 for the above. Work happens on branch `web-search`, created from `main`; the Telegram bot stays post-course work on `telegram-bot`. | SPEC stays the single source of truth; unfinished work stays out of the submission branch. |
+| 2026-12-15 | Development cases: the Tokmanni (5.11) and Componenta (8.-15.12) live checks were used to tune the system. Tokmanni stays in the evaluation set but is reported separately as a development case and left out of the headline numbers; the same applies to the Componenta 8.-15.12 run. | SPEC 14.1 requires labels before any run; these were run and tuned on first. Decided by the team. |
+| 2026-12-15 | Case 10 (Componenta 19.11) is kept. The report states that `sttinfo.fi` was added to the allowlist after the Componenta check. Case 10 has not been run. | STT Info is a general Finnish release distributor and belongs on the list anyway. Decided by the team. |
+| 2026-12-15 | Type C (market-wide): for each day pick a large stock whose relative move is under half of its own move, and set a lower `threshold_pct` (e.g. 2.5 %) for that event. If none is found by 16.12, type C is dropped and listed as a limitation. | The original candidates moved 2-5x the index. The threshold is chosen after seeing the move; it only decides whether the agents run, and the report says so. Decided by the team. |
+| 2026-12-15 | Cases 4 and 18 (Hiab) are merged into one event. The buyback announcement (22.10, 18:35) is named in `expected_cause` and judged by hand in the `labels.csv` note; no new field before the feature freeze. | Each entry is a separate analysis, so the same move would be counted twice. Decided by the team. |
+| 2026-12-15 | Exel Composites: only case 8 (4.11) is kept; case 11 is dropped. | One case per company; follows the checked case list. Decided by Juuso. |
+| 2026-12-15 | Case 19 (Nokia 13.11) is dropped. | The cause is inferred, not stated by a source. Decided by the team. |
 
 ## Open decisions: interim defaults in use
 
 | ID | Interim default in the code |
 |---|---|
 | D1 | Decided (Helsinki; Tavily web search, see above). Implemented as `--evidence web` (offline-tested; live run pending the Tavily key). Default stays `--evidence fixture`. No live price source; no scraping. |
-| D2 | Only synthetic events in `data/eval/events.yaml` (SYN01-SYN04). |
+| D2 | Only synthetic events in `data/eval/events.yaml` (SYN01-SYN04). Real cases are being checked; decisions on the case list are recorded above (15.12). |
 | D3 | Model ids read from `MODEL_NEWS`, `MODEL_FUNDAMENTALS`, `MODEL_WRITER`, `MODEL_CRITIC`; nothing hard-coded. Initial choice recorded above. |
 | D4 | Output language English. |
 | D5 | M6 d approved in limited form (see above); no other M6 item. |
@@ -175,9 +181,12 @@ Componenta 2026-12-08..15 (+8.55 %, move given by Lauri, no price file).
   outside the 8.-15.12 evidence window; the 10.12 release only confirmed
   the deal. A confirmation of news that had been public for three weeks is
   a doubtful cause of the 8.-15.12 move, yet the critic accepted it with
-  high confidence. Not checked against the run's `artifacts.json`, which is
-  not in the repository. The move was given by hand (no price file), so
-  the trigger was not exercised either.
+  high confidence. Confirmed against the run's `artifacts.json`
+  (`runs/analyze_20261215_012113/`, kept locally by a team member): the
+  cited release itself says the Defence Forces were authorised to place
+  the order on 19 November 2026 and "As previously communicated". The move
+  was given by hand (no price file), so the trigger was not exercised
+  either.
 - **Nasdaq feed (not done).** Nasdaq's public RSS feeds carry exchange
   notices and Nasdaq's own news, not company announcements, with no history
   or documented terms (details in `docs/data-sources.md` 2.2). Reading
