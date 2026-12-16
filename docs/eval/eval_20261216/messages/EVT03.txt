@@ -1,0 +1,13 @@
+PON1V moved -8.20 % from 2026-12-09 to 2026-12-10 (alert threshold 5.0 %).
+Index OMXH25: -0.95 %; relative to index: -7.24 pp.
+
+Summary: Ponsse shares declined following a profit warning issued on December 10, 2026, which lowered the company's operating profit guidance for the year.
+
+Market context: The stock underperformed the OMXH25 index, which fell by 0.95% during the same period.
+
+Possible causes:
+1. The stock price dropped because Ponsse issued a profit warning on December 10, 2026, stating that 2026 operating profit is expected to be slightly lower than in 2025 due to weakened demand for forest machines and rising costs. (confidence: high)
+   - Inside information, profit warning: Ponsse lowers its guidance for 2026 - Ponsse (2026-12-10) https://www.ponsse.com/company/investors/releases/-/asset_publisher/XbANRjhQNz7o/content/inside-information-profit-warning-ponsse-lowers-its-guidance-for-2026
+   - Inside information, profit warning: Ponsse lowers its guidance for 2026 - Ponsse Oyj (2026-12-10) https://news.cision.com/ponsse-oyj/r/inside-information--profit-warning--ponsse-lowers-its-guidance-for-2026,c4435484
+
+This is a best guess of the causes of a price move that has already happened. It is not investment advice.

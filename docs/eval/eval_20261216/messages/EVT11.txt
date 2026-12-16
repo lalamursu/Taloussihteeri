@@ -1,0 +1,20 @@
+QTCOM moved +26.70 % from 2026-08-05 to 2026-08-06 (alert threshold 5.0 %).
+Index OMXH25: +0.29 %; relative to index: +26.41 pp.
+
+Summary: Qt Group's stock price rose by 26.7% following the release of its half-year report for January-June 2026 on August 6, 2026.
+
+Market context: The stock's increase of 26.70% significantly outperformed the OMXH25 index, which rose by 0.29% in the same period.
+
+Possible causes:
+1. The stock price increase was driven by strong financial results in the Q2 2026 report, specifically a 19.6% increase in net sales to EUR 61.3 million and a 32.1% year-on-year increase in Annual Recurring Revenue (ARR) to EUR 160.4 million. (confidence: high)
+   - Qt Group Plc: Half-Year Report January – June 2026 - Inderes (2026-08-06) https://www.inderes.fi/releases/qt-group-plc-half-year-report-january-june-2026
+   - MFN.se > Qt Group > Qt Group Plc: Half-Year Report January – June 2026 (2026-08-06) https://mfn.se/all/a/qt-group/qt-group-plc-half-year-report-january-june-2026
+   - Ohjelmistoyritys Qt Groupin tulos nousi huimasti | Talous | Yle (2026-08-06) https://yle.fi/a/74-20239781
+2. The positive market reaction was supported by the company's full-year 2026 guidance, which estimated net sales growth of at least 10% and an EBITA margin of at least 15%. (confidence: high)
+   - Qt Group Plc: Half-Year Report January – June 2026 - Inderes (2026-08-06) https://www.inderes.fi/releases/qt-group-plc-half-year-report-january-june-2026
+   - MFN.se > Qt Group > Qt Group Plc: Half-Year Report January – June 2026 (2026-08-06) https://mfn.se/all/a/qt-group/qt-group-plc-half-year-report-january-june-2026
+3. Investors responded positively to the company's strategic cost-saving measures, including a reorganization expected to save at least EUR 20 million annually and the discontinuation of embedded software security operations to save EUR 3 million yearly. (confidence: medium)
+   - Qt Group Plc: Half-Year Report January – June 2026 - Inderes (2026-08-06) https://www.inderes.fi/releases/qt-group-plc-half-year-report-january-june-2026
+   - Ohjelmistoyritys Qt Groupin tulos nousi huimasti | Talous | Yle (2026-08-06) https://yle.fi/a/74-20239781
+
+This is a best guess of the causes of a price move that has already happened. It is not investment advice.

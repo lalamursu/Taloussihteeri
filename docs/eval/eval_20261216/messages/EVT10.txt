@@ -1,0 +1,14 @@
+CTH1V moved +11.14 % from 2026-11-18 to 2026-11-19 (alert threshold 5.0 %).
+Index OMXH25: -0.30 %; relative to index: +11.45 pp.
+
+Summary: Componenta's stock price rose significantly following the announcement of a major order from the Finnish Defence Forces.
+
+Market context: The stock rose by 11.14% while the OMXH25 index decreased by 0.30%, indicating the move did not match the index.
+
+Possible causes:
+1. The stock price increased due to the announcement on November 19, 2026, that the Finnish Defence Forces would procure components for explosives production from Componenta with a total value of approximately EUR 155 million for the years 2027–2030. (confidence: high)
+   - Inside information: The Finnish Defence Forces will procure components for explosives production from Componenta for EUR 155 million | Componenta Oyj (2026-11-19) https://www.sttinfo.fi/announcement/72516325?publisherId=69819422&lang=en
+   - Componentalle 155 miljoonan tilaus Puolustusvoimilta | Kauppalehti (2026-11-19) https://www.kauppalehti.fi/uutiset/a/7d3b1b91-b21f-4d7d-bfd7-9c26cba1bf25
+   - Helsinki sulki viidettä päivää laskuun – Componenta kiisi tilausuutisen jälkeen | Arvopaperi (2026-11-19) https://www.arvopaperi.fi/uutiset/a/be64f71e-31e1-4fd7-94bb-682054ae7d9c
+
+This is a best guess of the causes of a price move that has already happened. It is not investment advice.

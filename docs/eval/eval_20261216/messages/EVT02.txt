@@ -1,0 +1,13 @@
+POSTI moved -13.50 % from 2026-12-09 to 2026-12-10 (alert threshold 5.0 %).
+Index OMXH25: -0.95 %; relative to index: -12.55 pp.
+
+Summary: Posti Group's share price declined significantly following an announcement regarding a proposed penalty payment from the Finnish Competition and Consumer Authority.
+
+Market context: The stock underperformed the OMXH25 index, which fell by 0.95% during the same window.
+
+Possible causes:
+1. The stock price dropped after Posti announced on December 10, 2026, that the Finnish Competition and Consumer Authority (FCCA) proposed a penalty payment of EUR 83.3 million for suspected abuse of a dominant position in the corporate letter market. (confidence: high)
+   - Posti disputes the Finnish Competition and Consumer Authority’s allegation - Posti Group Oyj (2026-12-10) https://news.cision.com/posti-group-oyj/r/posti-disputes-the-finnish-competition-and-consumer-authority-s-allegation,c4435199
+   - Posti kiistää Kilpailu- ja kuluttajaviraston esityksen (2026-12-10) https://www.posti.com/lehdistotiedote-3823006
+
+This is a best guess of the causes of a price move that has already happened. It is not investment advice.

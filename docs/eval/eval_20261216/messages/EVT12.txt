@@ -1,0 +1,18 @@
+FRAMERY moved +12.60 % from 2026-10-30 to 2026-11-02 (alert threshold 5.0 %).
+Index OMXH25: +0.36 %; relative to index: +12.23 pp.
+
+Summary: Framery Group's stock price rose following the release of its Q3 2026 interim report and the announcement of a share buyback program.
+
+Market context: The stock rose by 12.60% while the OMXH25 index increased by 0.36% during the same period.
+
+Possible causes:
+1. The stock price increase may be attributed to strong Q3 2026 financial results, including an EBIT of EUR 12.6 million (23.6% margin) and significant growth in North America. (confidence: medium)
+   - Framery Group Interim Report January-September 2026: Profitable growth continued, driven by North America (2026-11-02) https://view.news.eu.nasdaq.com/view?id=ba81c8fb39ff2639a9c79b0a098bf201e&lang=en&src=listed
+   - Framery Group Interim Report January-September 2026: Profitable growth continued, driven by North America - Framery for investors (2026-11-02) https://framery.com/sijoittajat/en/tiedote/framery-group-interim-report-january-september-2026-profitable-growth-continued-driven-by-north-america
+2. The announcement of a EUR 10 million share buyback program on November 2, 2026, may have positively influenced investor sentiment. (confidence: medium)
+   - Framery Group Interim Report January-September 2026: Profitable growth continued, driven by North America (2026-11-02) https://view.news.eu.nasdaq.com/view?id=ba81c8fb39ff2639a9c79b0a098bf201e&lang=en&src=listed
+3. Positive underlying sales momentum, specifically 11.6% revenue growth in Q3 when excluding the impact of a single large customer, may have driven the price move. (confidence: medium)
+   - Framery Group Interim Report January-September 2026: Profitable growth continued, driven by North America (2026-11-02) https://view.news.eu.nasdaq.com/view?id=ba81c8fb39ff2639a9c79b0a098bf201e&lang=en&src=listed
+   - Framery Group Interim Report January-September 2026: Profitable growth continued, driven by North America | Kauppalehti (2026-11-02) https://www.kauppalehti.fi/porssitiedotteet/a/6259ec70-87b4-46ae-a9f9-a073289a44a2
+
+This is a best guess of the causes of a price move that has already happened. It is not investment advice.

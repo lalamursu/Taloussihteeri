@@ -1,0 +1,19 @@
+EXEL moved +10.03 % from 2026-11-03 to 2026-11-04 (alert threshold 5.0 %).
+Index OMXH25: +1.62 %; relative to index: +8.42 pp.
+
+Summary: Exel Composites' stock price rose by approximately 10% following the release of exceptionally strong Q3 2026 financial results and the announcement of a major new supply agreement.
+
+Market context: The stock increased by 10.03%, significantly outperforming the OMXH25 index, which rose by 1.62%.
+
+Possible causes:
+1. The stock price increased due to Q3 2026 results showing a 59.3% year-on-year revenue increase to EUR 38.4 million and a significant rise in adjusted operating profit to EUR 3.4 million (8.8% margin). (confidence: high)
+   - MFN.se > Exel Composites > Exel Composites Plc business review Q3 2026: Revenue increased by nearly 60% in a particularly strong third quarter, adjusted operating profit margin reached 8.8% (2026-11-04) https://mfn.se/all/a/exel-composites/exel-composites-plc-business-review-q3-2026-revenue-increased-by-nearly-60-in-a-particularly-strong-third-quarter-adjusted-operating-profit-margin-reached-8-8-5fdc4c63
+   - Exel Composites Plc business review Q3 2026: Revenue increased by nearly 60% in a particularly strong third quarter, adjusted operating profit margin reached 8.8% (2026-11-04) https://view.news.eu.nasdaq.com/view?id=b9f048577dabfcad189fa0dfcfed22c08&lang=en&src=listed
+2. The announcement of a new multi-year supply agreement with Suzlon for carbon fiber spar caps, with a potential value exceeding EUR 100 million, positively impacted investor sentiment. (confidence: high)
+   - MFN.se > Exel Composites > Exel Composites Plc business review Q3 2026: Revenue increased by nearly 60% in a particularly strong third quarter, adjusted operating profit margin reached 8.8% (2026-11-04) https://mfn.se/all/a/exel-composites/exel-composites-plc-business-review-q3-2026-revenue-increased-by-nearly-60-in-a-particularly-strong-third-quarter-adjusted-operating-profit-margin-reached-8-8-5fdc4c63
+   - Exel Composites Plc business review Q3 2026: Revenue increased by nearly 60% in a particularly strong third quarter, adjusted operating profit margin reached 8.8% (2026-11-04) https://view.news.eu.nasdaq.com/view?id=b9f048577dabfcad189fa0dfcfed22c08&lang=en&src=listed
+3. Strong growth in the Energy sector (revenue up 137%) and defense-related applications (revenue up 112%) highlighted the successful execution of the company's high-growth application strategy. (confidence: high)
+   - MFN.se > Exel Composites > Exel Composites Plc business review Q3 2026: Revenue increased by nearly 60% in a particularly strong third quarter, adjusted operating profit margin reached 8.8% (2026-11-04) https://mfn.se/all/a/exel-composites/exel-composites-plc-business-review-q3-2026-revenue-increased-by-nearly-60-in-a-particularly-strong-third-quarter-adjusted-operating-profit-margin-reached-8-8-5fdc4c63
+   - Exel Composites Plc business review Q3 2026: Revenue increased by nearly 60% in a particularly strong third quarter, adjusted operating profit margin reached 8.8% - Inderes (2026-11-04) https://www.inderes.fi/en/releases/exel-composites-plc-business-review-q3-2026-revenue-increased-by-nearly-60percent-in-a-particularly-strong-third-quarter-adjusted-operating-profit-margin-reached-88percent
+
+This is a best guess of the causes of a price move that has already happened. It is not investment advice.
