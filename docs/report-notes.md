@@ -155,6 +155,14 @@ sections 1-11.
   `critic-repeat-check` branch, which proposed rejecting repeats outright).
 - Limitation: Tavily's index does not hold every release; Nasdaq offers no
   public feed of company announcements with history (checked 15.12.).
+- Limitation: run-to-run variation. The models run at Lehmus's default
+  sampling settings and each evaluation event is run once. A probe on
+  16.12.2026 (same short prompt sent several times) showed that Lehmus
+  varies its answers at the default, ignores the `temperature` parameter
+  (0 and 2 behaved like the default) and returns identical answers when a
+  fixed `seed` is sent. A fixed seed was not adopted, so one run per event
+  shows one possible outcome; web search results can also change between
+  days.
 - Results on real events: to be added after the evaluation run (DoD item).
 - Offline test status: `python -m unittest discover -s tests -t .` runs 135
   tests (1 live test skipped without `LEHMUS_API_KEY`), all passing on
