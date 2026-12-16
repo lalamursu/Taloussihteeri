@@ -8,6 +8,7 @@ from google.adk.agents import LlmAgent
 from talossihteeri.config import Settings
 from talossihteeri.evidence import default_store
 from talossihteeri.instructions import (
+    NOVELTY_TEST,
     RunState,
     make_critic_instruction,
     make_writer_instruction,
@@ -106,6 +107,9 @@ class RegistryTests(unittest.TestCase):
         self.assertIn("- Novelty (part of evidence_supports_claim, not a separate field)", critic_text)
         self.assertIn("as previously communicated", critic_text)
         self.assertIn("dates the same event", critic_text)
+        # Both roles apply the same test text.
+        self.assertIn(NOVELTY_TEST, writer_text)
+        self.assertIn(NOVELTY_TEST, critic_text)
         self.assertIn('at most "partly"', critic_text)
 
 if __name__ == "__main__":
