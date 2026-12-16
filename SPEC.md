@@ -938,7 +938,11 @@ Computed automatically by `eval`:
   `key_evidence` item, `dropped` if only a dropped result matches, else `no`.
   Match = same normalised URL (lowercase host, no `www.`, scheme, query,
   fragment or trailing slash) or same normalised title (case-folded,
-  punctuation and extra spaces removed).
+  punctuation and extra spaces removed). A key title of at least four words
+  also matches when it appears, as whole words, inside a longer result title
+  (sites add their name or the company's name, e.g. "<title> | Kauppalehti"),
+  and a result title cut short with "..." matches when the key title starts
+  with its words (at least four).
 - Key evidence cited: whether a delivered hypothesis cites a matching result.
 
 Recorded by humans in `runs/<eval_run>/labels.csv` (generated as a template by

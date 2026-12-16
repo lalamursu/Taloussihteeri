@@ -68,3 +68,343 @@
   labelled_by: "synthetic-fixture"
   labelled_on: 2026-12-13
   fixture_set: synthetic
+
+# ---------------------------------------------------------------------------
+# Real events (fixture set "real"). Source: the team's checked case list
+# (19 cases, checked 15.12.2026; case decisions in docs/decisions.md).
+# Price moves recomputed from data/fixtures/real/prices (Nasdaq closes).
+# key_evidence: the company's own release (or, for market-wide days, the
+# market report), title as shown on the page, date and URL. Ground truth
+# only; never given to the agents. Case numbers refer to the case list.
+# ---------------------------------------------------------------------------
+
+# Case 1. DEVELOPMENT CASE: used to tune the web search before the labels
+# were written; reported separately, not in the headline numbers.
+- id: EVT01
+  ticker: TOKMAN
+  index: OMXH25
+  window_start: 2026-11-04
+  window_end: 2026-11-05
+  threshold_pct: 5.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: profit_warning
+  expected_cause: "Profit warning at 14.00 on 5.11: comparable EBIT guidance for 2026 cut from EUR 85-105 million to 75-90 million; cautious consumers, smaller average basket in Finland, weak October sales. Not the Q3 report (6.11)."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Tokmanni Group Oyj"
+  company_domains: [tokmannigroup.com]
+  key_evidence:
+    - title: "Inside information, profit warning: Tokmanni Group lowers its guidance for 2026 and provides preliminary information on its financial performance for the third quarter"
+      published: 2026-11-05
+      url: "https://tokmannigroup.com/en/newsroom/inside-information-profit-warning-tokmanni-group-lowers-its-guidance-for-2026-and-provides-preliminary-information-on-its-financial-performance-for-the-third-quarter"
+    - title: "Sisäpiiritieto, tulosvaroitus: Tokmanni-konserni laskee vuoden 2026 ohjeistusta ja antaa ennakkotietoja kolmannen vuosineljänneksen taloudellisesta kehityksestä"
+      published: 2026-11-05
+      url: "https://tokmannigroup.com/uutishuone/sisapiiritieto-tulosvaroitus-tokmanni-konserni-laskee-vuoden-2026-ohjeistusta-ja-antaa-ennakkotietoja-kolmannen-vuosineljanneksen-taloudellisesta-kehityksesta"
+
+# Case 2.
+- id: EVT02
+  ticker: POSTI
+  index: OMXH25
+  window_start: 2026-12-09
+  window_end: 2026-12-10
+  threshold_pct: 5.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: company_news
+  expected_cause: "The Finnish Competition and Consumer Authority proposed a EUR 83.3 million penalty to the Market Court for abuse of a dominant position in business letters; Posti disputes it (release 10.12 at 8.35). An Inderes analyst saw no surprise and kept the estimates."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Posti Group Oyj"
+  company_domains: [posti.com]
+  key_evidence:
+    - title: "Posti Group Oyj: Posti kiistää Kilpailu- ja kuluttajaviraston esityksen"
+      published: 2026-12-10
+      url: "https://www.inderes.fi/en/releases/posti-group-oyj-posti-kiistaa-kilpailu-ja-kuluttajaviraston-esityksen"
+
+# Case 3.
+- id: EVT03
+  ticker: PON1V
+  index: OMXH25
+  window_start: 2026-12-09
+  window_end: 2026-12-10
+  threshold_pct: 5.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: profit_warning
+  expected_cause: "Profit warning at 15.50 on 10.12: 2026 operating profit now expected slightly below the 2025 level of EUR 41.6 million (market situation, rising costs)."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Ponsse Oyj"
+  company_domains: [ponsse.com]
+  key_evidence:
+    - title: "Sisäpiiritieto, tulosvaroitus: Ponsse laskee ohjeistustaan vuodelle 2026"
+      published: 2026-12-10
+      url: "https://www.inderes.fi/releases/sisapiiritieto-tulosvaroitus-ponsse-laskee-ohjeistustaan-vuodelle-2026"
+
+# Cases 4 and 18 merged (one move). Distractor: share buyback release on
+# 22.10 at 18.35, inside the evidence window but not the cause.
+- id: EVT04
+  ticker: HIAB
+  index: OMXH25
+  window_start: 2026-10-22
+  window_end: 2026-10-23
+  threshold_pct: 5.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: earnings
+  expected_cause: "Q3 report at 8.00 on 23.10: comparable operating profit about a tenth below forecasts and orders EUR 40 million short, although operating profit grew 73 %; guidance unchanged. The buyback of 100,000 own shares announced 22.10 at 18.35 is a side item, not the cause."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Hiab Oyj"
+  company_domains: [hiabgroup.com]
+  key_evidence:
+    - title: "Hiab's interim report January–September 2026: Strong growth in comparable operating profit in the third quarter through executing our strategy"
+      published: 2026-10-23
+      url: "https://www.inderes.fi/releases/hiabs-interim-report-january-september-2026-strong-growth-in-comparable-operating-profit-in-the-third-quarter-through-executing-our-strategy"
+
+# Case 5.
+- id: EVT05
+  ticker: PIHLIS
+  index: OMXH25
+  window_start: 2026-10-20
+  window_end: 2026-10-21
+  threshold_pct: 5.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: profit_warning
+  expected_cause: "Profit warning at 9.40 on 21.10: revenue about EUR 540 million and adjusted EBITA margin about 8 % because of weak demand in the health care market; preliminary Q3 figures below expectations."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Pihlajalinna Oyj"
+  company_domains: [pihlajalinna.fi]
+  key_evidence:
+    - title: "Inside information, profit warning: Pihlajalinna lowers its guidance for 2026 and provides preliminary information on revenue and profitability for the third quarter of 2026"
+      published: 2026-10-21
+      url: "https://www.inderes.fi/releases/inside-information-profit-warning-pihlajalinna-lowers-its-guidance-for-2026-and-provides-preliminary-information-on-revenue-and-profitability-for-the-third-quarter-of-2026"
+
+# Case 6. The warning came the evening before (18.11 at 21.00).
+- id: EVT06
+  ticker: ESENSE
+  index: OMXH25
+  window_start: 2026-11-18
+  window_end: 2026-11-19
+  threshold_pct: 5.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: profit_warning
+  expected_cause: "Profit warning on 18.11 at 21.00 (after the close): adjusted EBITDA guidance cut from EUR 19-23 million to 15-18 million because of weak performance in Estonia and the Connectivity unit."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Enersense International Oyj"
+  company_domains: [enersense.fi]
+  key_evidence:
+    - title: "Sisäpiiritieto, tulosvaroitus: Enersense laskee ohjeistustaan"
+      published: 2026-11-18
+      url: "https://www.inderes.fi/releases/sisapiiritieto-tulosvaroitus-enersense-laskee-ohjeistustaan"
+
+# Case 7. Move +5.30 %, just above the 5 % threshold.
+- id: EVT07
+  ticker: PUUILO
+  index: OMXH25
+  window_start: 2026-12-09
+  window_end: 2026-12-10
+  threshold_pct: 5.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: earnings
+  expected_cause: "Q3 business review at 8.30 on 10.12: adjusted operating profit up 22.9 %, above the Inderes forecast; the lower end of the full-year EBITA guidance raised to EUR 92 million."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Puuilo Oyj"
+  company_domains: [puuilo.fi]
+  key_evidence:
+    - title: "Puuilo Plc: Business Review Q3 2026: Continued strong growth of net sales and profitability"
+      published: 2026-12-10
+      url: "https://www.inderes.fi/en/releases/puuilo-plc-business-review-q3-2026-continued-strong-growth-of-net-sales-and-profitability"
+
+# Case 8 (case 11 dropped: one case per company).
+- id: EVT08
+  ticker: EXEL
+  index: OMXH25
+  window_start: 2026-11-03
+  window_end: 2026-11-04
+  threshold_pct: 5.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: earnings
+  expected_cause: "Q3 business review at 8.00 on 4.11: adjusted operating profit EUR 3.4 million against a two-analyst forecast of 2.2 million; revenue up 59 %."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Exel Composites Oyj"
+  company_domains: [exelcomposites.com]
+  key_evidence:
+    - title: "Exel Composites Plc business review Q3 2026: Revenue increased by nearly 60% in a particularly strong third quarter, adjusted operating profit margin reached 8.8%"
+      published: 2026-11-04
+      url: "https://www.inderes.fi/releases/exel-composites-plc-business-review-q3-2026-revenue-increased-by-nearly-60percent-in-a-particularly-strong-third-quarter-adjusted-operating-profit-margin-reached-88percent"
+
+# Case 9.
+- id: EVT09
+  ticker: FORTUM
+  index: OMXH25
+  window_start: 2026-09-08
+  window_end: 2026-09-09
+  threshold_pct: 5.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: company_news
+  expected_cause: "Nuclear power purchase agreement with Google (inside information, 10.00 on 9.9): up to half of Loviisa's capacity for 2030-2049, announced with Google's EUR 13 billion investment in Finland; same-day memorandum on new nuclear is part of the same news."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Fortum Oyj"
+  company_domains: [fortum.com]
+  key_evidence:
+    - title: "Inside information: Fortum and Google partner to drive sustainable growth for Finland - sign nuclear Power Purchase Agreement"
+      published: 2026-09-09
+      url: "https://www.fortum.com/media/2026/09/inside-information-fortum-and-google-partner-drive-sustainable-growth-finland-sign-nuclear-power-purchase-agreement"
+    - title: "Inside information: Fortum and Google partner to drive sustainable growth for Finland - sign nuclear Power Purchase Agreement"
+      published: 2026-09-09
+      url: "https://www.inderes.fi/releases/inside-information-fortum-and-google-partner-to-drive-sustainable-growth-for-finland-sign-nuclear-power-purchase-agreement"
+
+# Case 10. The company was seen during development (live test 8.-15.12,
+# which read the 10.12 confirmation of this order); disclosed in the report.
+- id: EVT10
+  ticker: CTH1V
+  index: OMXH25
+  window_start: 2026-11-18
+  window_end: 2026-11-19
+  threshold_pct: 5.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: company_news
+  expected_cause: "Inside information at 14.45 on 19.11: the Finnish Defence Forces will order explosives production components for about EUR 155 million for 2027-2030, about twice the company's market value. The confirmation (10.12) and a managers' transaction (27.11) came later."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Componenta Oyj"
+  company_domains: [componenta.com]
+  key_evidence:
+    - title: "Sisäpiiritieto: Puolustusvoimat hankkii räjähdetuotannon komponentteja Componentalta 155 miljoonalla eurolla"
+      published: 2026-11-19
+      url: "https://www.inderes.fi/releases/sisapiiritieto-puolustusvoimat-hankkii-rajahdetuotannon-komponentteja-componentalta-155-miljoonalla-eurolla"
+
+# Case 12.
+- id: EVT11
+  ticker: QTCOM
+  index: OMXH25
+  window_start: 2026-08-05
+  window_end: 2026-08-06
+  threshold_pct: 5.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: earnings
+  expected_cause: "Half-year report at 8.00 on 6.8: Q2 EBITA EUR 9.3 million against a consensus of 6.2 million and net sales EUR 61.3 million against 56.7 million. Guidance repeated, not raised."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Qt Group Oyj"
+  company_domains: [qt.io]
+  key_evidence:
+    - title: "Qt Group Plc: Half-Year Report January – June 2026"
+      published: 2026-08-06
+      url: "https://www.inderes.fi/releases/qt-group-plc-half-year-report-january-june-2026"
+
+# Case 13.
+- id: EVT12
+  ticker: FRAMERY
+  index: OMXH25
+  window_start: 2026-10-30
+  window_end: 2026-11-02
+  threshold_pct: 5.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: earnings
+  expected_cause: "Q3 report at 9.00 on 2.11: revenue above expectations, driven by North America."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Framery Group Oyj"
+  company_domains: [framery.com]
+  key_evidence:
+    - title: "Framery Group Interim Report January-September 2026: Profitable growth continued, driven by North America"
+      published: 2026-11-02
+      url: "https://www.inderes.fi/releases/framery-group-interim-report-january-september-2026-profitable-growth-continued-driven-by-north-america"
+
+# Case 14 (type C). Neste -5.87 %, OMXH25 -3.04 %. Weak market-wide case:
+# Neste fell about twice as much as the index (docs/decisions.md).
+- id: EVT13
+  ticker: NESTE
+  index: OMXH25
+  window_start: 2026-11-19
+  window_end: 2026-11-20
+  threshold_pct: 5.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: market_wide
+  expected_cause: "Market-wide fall: investors across Europe unwound AI-linked positions (Reuters); OMXH25 fell 3.04 %. No company-specific news for Neste found by the team."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Neste Oyj"
+  company_domains: [neste.com]
+  key_evidence:
+    - title: "Finland stocks lower at close of trade; OMX Helsinki 25 down 2.96%"
+      published: 2026-11-20
+      url: "https://finwire.io/news/stock-markets-news/finland-stocks-lower-at-close-of-trade-omx-helsinki-25-down-296"
+    - title: "European shares post worst week in over a year as AI trade unravels"
+      published: 2026-11-20
+      url: "https://finance.yahoo.com/markets/world-indices/articles/european-shares-head-steepest-weekly-082527441.html"
+
+# Case 15 (type C). Elisa +2.10 %, OMXH25 +2.18 %; threshold 2.0 set after
+# seeing the move (docs/decisions.md).
+- id: EVT14
+  ticker: ELISA
+  index: OMXH25
+  window_start: 2026-11-25
+  window_end: 2026-11-26
+  threshold_pct: 2.0
+  window_days: 1
+  expected_trigger: true
+  cause_category: market_wide
+  expected_cause: "Market-wide rise: banks and tech rebounded as investors set aside tariff and rate worries (Reuters); OMXH25 rose 2.18 %. No company-specific news for Elisa found by the team."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Elisa Oyj"
+  company_domains: [elisa.fi, elisa.com]
+  key_evidence:
+    - title: "Finland stocks higher at close of trade; OMX Helsinki 25 up 2.18%"
+      published: 2026-11-26
+      url: "https://www.investing.com/news/stock-market-news/finland-stocks-higher-at-close-of-trade-omx-helsinki-25-up-218-5052633"
+    - title: "European stocks rally as tech and banks rebound, tariff fears ease"
+      published: 2026-11-26
+      url: "https://live.euronext.com/en/financial-news/european-stocks-rally-tech-and-banks-rebound-tariff-fears-ease"
+
+# Case 16 (type D, control). 10 trading days, +2.12 %; largest daily move
+# 1.53 %. The trigger must not fire.
+- id: EVT15
+  ticker: ELISA
+  index: OMXH25
+  window_start: 2026-07-31
+  window_end: 2026-08-14
+  threshold_pct: 5.0
+  window_days: 10
+  expected_trigger: false
+  cause_category: unknown
+  expected_cause: "Control period: no threshold-crossing move and no stock exchange release in the period."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "Elisa Oyj"
+  company_domains: [elisa.fi, elisa.com]
+
+# Case 17 (type D, control). 8 trading days, +1.77 %; largest daily move
+# 0.76 %. Ends on 21.9 on purpose: KONE rose 3.43 % on 22.9 (UK CMA news).
+- id: EVT16
+  ticker: KNEBV
+  index: OMXH25
+  window_start: 2026-09-09
+  window_end: 2026-09-21
+  threshold_pct: 5.0
+  window_days: 8
+  expected_trigger: false
+  cause_category: unknown
+  expected_cause: "Control period: no threshold-crossing move and no release found in the period."
+  labelled_by: "team"
+  labelled_on: 2026-12-16
+  company_name: "KONE Oyj"
+  company_domains: [kone.com]

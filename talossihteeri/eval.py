@@ -179,11 +179,35 @@ LABEL_COLUMNS = [
 DROP_REASONS = ("no_date", "after_window", "before_window", "domain")
 
 
+# A key title shorter than this (in words) must match the whole result title;
+# a longer one may also sit inside it, e.g. "<title> | Kauppalehti" or
+# "Company Oyj: <title>". A result title cut with "..." needs at least this
+# many words before the cut (SPEC 14.2).
+MIN_CONTAINED_TITLE_WORDS = 4
+
+
 def _matches(url: str, title: str, key: KeyEvidence) -> bool:
     if url and normalize_url(url) == normalize_url(key.url):
         return True
     norm = normalize_title(title)
-    return bool(norm) and norm == normalize_title(key.title)
+    key_norm = normalize_title(key.title)
+    if not norm or not key_norm:
+        return False
+    if norm == key_norm:
+        return True
+    if (
+        len(key_norm.split()) >= MIN_CONTAINED_TITLE_WORDS
+        and f" {key_norm} " in f" {norm} "
+    ):
+        return True
+    # A title cut short by the site ("Componenta confirms EUR 155 million
+    # order from the Finnish ...") matches when the key title starts with it.
+    if title.rstrip().endswith(("...", "\u2026")):
+        return (
+            len(norm.split()) >= MIN_CONTAINED_TITLE_WORDS
+            and f"{key_norm} ".startswith(f"{norm} ")
+        )
+    return False
 
 
 def key_evidence_found(result: AnalysisResult, keys: list[KeyEvidence]) -> str:

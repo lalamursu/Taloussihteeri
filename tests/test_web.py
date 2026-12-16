@@ -550,6 +550,35 @@ class KeyEvidenceTests(unittest.TestCase):
             self.assertEqual(key_evidence_found(result, [key]), "yes")
             self.assertEqual(key_evidence_cited(result, [key]), "yes")
 
+    def test_title_inside_a_longer_result_title(self):
+        key = KeyEvidence(title="TestCo Oyj issues profit warning", published=dt.date(2026, 1, 12),
+                          url="https://releases.example/copy")
+        for title in ("TestCo Oyj issues profit warning | Kauppalehti",
+                      "Inside information: TestCo Oyj issues profit warning - TestCo Oyj"):
+            hit = KEY_RESULT.model_copy(update={"url": "https://news.example/k", "title": title})
+            self.assertEqual(key_evidence_found(self.result(kept=[hit]), [key]), "yes", title)
+        # Whole words only, and a short key title must match the whole title.
+        partial = KEY_RESULT.model_copy(update={"url": "https://news.example/p",
+                                                "title": "TestCo Oyj issues profit warnings"})
+        self.assertEqual(key_evidence_found(self.result(kept=[partial]), [key]), "no")
+        short = KeyEvidence(title="TestCo profit warning", published=dt.date(2026, 1, 12),
+                            url="https://releases.example/short")
+        longer = KEY_RESULT.model_copy(update={"url": "https://news.example/s",
+                                               "title": "Analysts on TestCo profit warning"})
+        self.assertEqual(key_evidence_found(self.result(kept=[longer]), [short]), "no")
+
+    def test_truncated_result_title(self):
+        key = KeyEvidence(title="TestCo Oyj issues profit warning for 2026", published=dt.date(2026, 1, 12),
+                          url="https://releases.example/copy")
+        def found(title):
+            hit = KEY_RESULT.model_copy(update={"url": "https://news.example/t", "title": title})
+            return key_evidence_found(self.result(kept=[hit]), [key])
+        self.assertEqual(found("TestCo Oyj issues profit ..."), "yes")
+        self.assertEqual(found("TestCo Oyj issues profit\u2026"), "yes")
+        self.assertEqual(found("TestCo Oyj issues profit"), "no")      # not cut: no prefix match
+        self.assertEqual(found("TestCo Oyj ..."), "no")                # too short
+        self.assertEqual(found("TestCo Oyj issues prof ..."), "no")    # whole words only
+
     def test_dropped_and_not_found(self):
         key = KeyEvidence(title="Why TestCo fell", published=dt.date(2026, 1, 13),
                           url="https://news.example/late")
