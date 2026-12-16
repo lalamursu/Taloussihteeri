@@ -146,6 +146,13 @@ sections 1-11.
   regression check: unchanged, high confidence, round 1. Componenta case 10
   of the evaluation set (19.11) stays in, with the note that the company was
   seen during development.
+- Limitation of the novelty rule: the writer and critic can only see that
+  news was known earlier when the cited text shows it (a publication date
+  before the window, an earlier date for the same event, or wording such as
+  "as previously communicated"). A follow-up release that does not mention
+  the earlier announcement is treated as new. Both roles use the same test
+  text (`NOVELTY_TEST` in `instructions.py`; idea from Juuso's
+  `critic-repeat-check` branch, which proposed rejecting repeats outright).
 - Limitation: Tavily's index does not hold every release; Nasdaq offers no
   public feed of company announcements with history (checked 15.12.).
 - Results on real events: to be added after the evaluation run (DoD item).
