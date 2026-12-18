@@ -1,0 +1,12 @@
+TOKMAN moved -12.29 % from 2026-11-04 to 2026-11-05 (alert threshold 5.0 %).
+Index OMXH25: -0.56 %; relative to index: -11.72 pp.
+
+Summary: Tokmanni Group's share price declined following the issuance of a profit warning on November 5, 2026, which lowered the company's earnings guidance for the year.
+
+Market context: The stock declined by 12.29% while the OMXH25 index fell by 0.56%, indicating the move did not roughly match the index.
+
+Possible causes:
+1. Tokmanni Group lowered its 2026 comparable EBIT guidance from EUR 85–105 million to EUR 75–90 million and its revenue guidance to EUR 1,780–1,830 million due to careful consumer purchasing behavior and declining consumer confidence in Finland and Sweden. (confidence: high)
+   - Inside information, profit warning: Tokmanni Group lowers its guidance for 2026 and provides preliminary information on its financial performance for the third quarter - Tokmanni Group Oyj (2026-11-05) https://news.cision.com/tokmanni-group-oyj/r/inside-information--profit-warning--tokmanni-group-lowers-its-guidance-for-2026-and-provides-prelimi,c4420569
+
+This is a best guess of the causes of a price move that has already happened. It is not investment advice.

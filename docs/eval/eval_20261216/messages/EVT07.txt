@@ -1,0 +1,14 @@
+PUUILO moved +5.30 % from 2026-12-09 to 2026-12-10 (alert threshold 5.0 %).
+Index OMXH25: -0.95 %; relative to index: +6.26 pp.
+
+Summary: Puuilo's stock price rose following the publication of its Q3 2026 business review, which showed strong growth in sales and profitability.
+
+Market context: The stock rose by 5.30% while the OMXH25 index fell by 0.95%, representing a divergence of 6.26 percentage points.
+
+Possible causes:
+1. The stock price increased due to the publication of the Q3 2026 Business Review on December 10, which reported a 14.2% year-over-year increase in net sales and a 22.9% increase in adjusted EBITA. (confidence: high)
+   - MFN.se > Puuilo > Puuilo Plc: Business Review Q3 2026: Continued strong growth of net sales and profitability (2026-12-10) https://mfn.se/ind/a/puuilo/puuilo-plc-business-review-q3-2026-continued-strong-growth-of-net-sales-and-profitability-95b1884c
+2. The price move was likely supported by the company raising its adjusted EBITA outlook for the full financial year 2026 to 92-97 million euros. (confidence: high)
+   - MFN.se > Puuilo > Puuilo Plc: Business Review Q3 2026: Continued strong growth of net sales and profitability (2026-12-10) https://mfn.se/ind/a/puuilo/puuilo-plc-business-review-q3-2026-continued-strong-growth-of-net-sales-and-profitability-95b1884c
+
+This is a best guess of the causes of a price move that has already happened. It is not investment advice.

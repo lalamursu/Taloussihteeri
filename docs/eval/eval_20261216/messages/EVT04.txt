@@ -1,0 +1,13 @@
+HIAB moved -11.70 % from 2026-10-22 to 2026-10-23 (alert threshold 5.0 %).
+Index OMXH25: -0.38 %; relative to index: -11.32 pp.
+
+Summary: Hiab's stock price declined significantly following the release of its January-September 2026 interim report, which showed a decrease in overall profit and earnings per share compared to the previous year.
+
+Market context: The stock declined by 11.70% while the OMXH25 index decreased by 0.38%, indicating the move did not match the index.
+
+Possible causes:
+1. The stock price fell due to the January-September 2026 interim report published on October 23, 2026, which reported a decrease in profit for the period to EUR 94 million from EUR 119 million and a decrease in basic earnings per share to EUR 1.45 from EUR 1.84. (confidence: medium)
+   - MFN.se > Hiab > Hiab's interim report January–September 2026: Strong growth in comparable operating profit in the third quarter through executing our strategy (2026-10-23) https://mfn.se/a/hiab/hiabs-interim-report-january-september-2026-strong-growth-in-comparable-operating-profit-in-the-third-quarter-through-executing-our-strategy
+   - Hiabin osavuosikatsaus tammi–syyskuulta 2026: Vertailukelpoinen liikevoitto kasvoi vahvasti kolmannella vuosineljänneksellä strategiamme toteuttamisen ansiosta (2026-10-23) https://www.hiabgroup.com/fi/uutishuone/tiedotteet/hiabin-osavuosikatsaus-tammisyyskuulta-2026-vertailukelpoinen-liikevoitto-kasvoi-vahvasti-kolmannella-vuosineljanneksella-strategiamme-toteuttamisen-ansiosta
+
+This is a best guess of the causes of a price move that has already happened. It is not investment advice.

@@ -1,0 +1,16 @@
+FORTUM moved +15.82 % from 2026-09-08 to 2026-09-09 (alert threshold 5.0 %).
+Index OMXH25: +0.77 %; relative to index: +15.05 pp.
+
+Summary: Fortum's stock price rose significantly following the announcement of a strategic partnership and a 22-year Power Purchase Agreement (PPA) with Google.
+
+Market context: The stock rose by 15.82% while the OMXH25 index increased by 0.77%, indicating the move did not match the index.
+
+Possible causes:
+1. The announcement of a 22-year PPA with Google provided long-term revenue certainty for the Loviisa nuclear power plant's lifetime extension to 2050 and is expected to increase Group comparable return on net assets (RONA) by approximately 1.4 percentage points. (confidence: high)
+   - Inside information: Fortum and Google partner to drive sustainable growth for Finland - sign nuclear Power Purchase Agreement | Fortum (2026-09-09) https://www.fortum.com/media/2026/09/inside-information-fortum-and-google-partner-drive-sustainable-growth-finland-sign-nuclear-power-purchase-agreement
+   - Inside information: Fortum and Google partner to drive sustainable growth for Finland - sign nuclear Power Purchase Agreement (2026-09-09) https://view.news.eu.nasdaq.com/view?id=b4d0717435570d487bf28f02a1be46e26&lang=en&src=micro
+2. The strategic partnership, including a Memorandum of Understanding (MoU) to develop new nuclear, renewable capacities, and flexibility solutions, signaled future growth opportunities and collaboration with Google's AI-driven energy needs. (confidence: medium)
+   - Inside information: Fortum and Google partner to drive sustainable growth for Finland - sign nuclear Power Purchase Agreement | Fortum (2026-09-09) https://www.fortum.com/media/2026/09/inside-information-fortum-and-google-partner-drive-sustainable-growth-finland-sign-nuclear-power-purchase-agreement
+   - Inside information: Fortum and Google partner to drive sustainable growth for Finland - sign nuclear Power Purchase Agreement - Inderes (2026-09-09) https://www.inderes.fi/releases/inside-information-fortum-and-google-partner-to-drive-sustainable-growth-for-finland-sign-nuclear-power-purchase-agreement
+
+This is a best guess of the causes of a price move that has already happened. It is not investment advice.

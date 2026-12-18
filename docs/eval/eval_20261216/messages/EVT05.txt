@@ -1,0 +1,12 @@
+PIHLIS moved -15.97 % from 2026-10-20 to 2026-10-21 (alert threshold 5.0 %).
+Index OMXH25: +0.61 %; relative to index: -16.58 pp.
+
+Summary: Pihlajalinna's stock price declined significantly following the issuance of a profit warning on October 21, 2026.
+
+Market context: The stock declined by 15.97% while the OMXH25 index rose by 0.61%, indicating the move did not match the index.
+
+Possible causes:
+1. Pihlajalinna issued a profit warning on October 21, 2026, lowering its 2026 revenue guidance to approximately 540 million euros (from 550–570 million euros) and adjusted EBITA to approximately 8% of revenue (from 9–10%), citing low morbidity, decreased service use, and a challenging operating environment. (confidence: high)
+   - MFN.se > Pihlajalinna > Sisäpiiritieto, tulosvaroitus: Pihlajalinna laskee ohjeistustaan vuodelle 2026 ja antaa ennakkotiedot vuoden 2026 kolmannen vuosineljänneksen liikevaihdosta ja kannattavuudesta (2026-10-21) https://mfn.se/ind/a/pihlajalinna/sisapiiritieto-tulosvaroitus-pihlajalinna-laskee-ohjeistustaan-vuodelle-2026-ja-antaa-ennakkotiedot-vuoden-2026-kolmannen-vuosineljanneksen-liikevaihdosta-ja-kannattavuudesta-0300f919
+
+This is a best guess of the causes of a price move that has already happened. It is not investment advice.

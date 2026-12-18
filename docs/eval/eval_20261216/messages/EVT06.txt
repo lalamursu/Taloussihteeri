@@ -1,0 +1,18 @@
+ESENSE moved -16.14 % from 2026-11-18 to 2026-11-19 (alert threshold 5.0 %).
+Index OMXH25: -0.30 %; relative to index: -15.83 pp.
+
+Summary: Enersense shares declined significantly following a profit warning issued on November 18, 2026, which lowered the company's adjusted EBITDA guidance for the year.
+
+Market context: The stock declined by 16.14% while the OMXH25 index decreased by 0.30%, indicating the move did not match the index.
+
+Possible causes:
+1. The stock price dropped after Enersense issued a profit warning on November 18, 2026, lowering its 2026 adjusted EBITDA guidance to 15–18 million euros from the previous 19–23 million euros. (confidence: high)
+   - Sisäpiiritieto, tulosvaroitus: Enersense laskee ohjeistustaan - Enersense (2026-11-18) https://enersense.fi/tiedotteet/sisapiiritieto-tulosvaroitus-enersense-laskee-ohjeistustaan
+   - Inside information, profit warning: Enersense lowers its guidance - Inderes (2026-11-18) https://www.inderes.fi/en/releases/inside-information-profit-warning-enersense-lowers-its-guidance
+2. The downward revision was driven by weaker-than-expected performance in the Connectivity business unit and operations in Estonia, as well as the potential shift of project revenue to the following year. (confidence: high)
+   - Sisäpiiritieto, tulosvaroitus: Enersense laskee ohjeistustaan - Enersense (2026-11-18) https://enersense.fi/tiedotteet/sisapiiritieto-tulosvaroitus-enersense-laskee-ohjeistustaan
+   - Enersenseltä tulosvaroitus | Kauppalehti (2026-11-18) https://www.kauppalehti.fi/uutiset/a/7a58c33a-0aad-4124-b352-3f74ff9f29a9
+3. Market sentiment was further pressured by analyst commentary from Inderes, which described the downgrade as significant and raised concerns regarding the company's visibility into its earnings development. (confidence: medium)
+   - Enersense: Profit warning increases the pressure to deliver next year - Inderes (2026-11-19) https://www.inderes.fi/en/analyst-comments/enersense-profit-warning-increases-the-pressure-to-deliver-next-year
+
+This is a best guess of the causes of a price move that has already happened. It is not investment advice.
