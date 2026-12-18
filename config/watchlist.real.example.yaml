@@ -1,0 +1,55 @@
+# Example watchlist of real Nasdaq Helsinki stocks (SPEC 6.2, 7.5). Every
+# ticker here has a closing price file in data/fixtures/real/prices/, so this
+# works on a fresh clone with --data data/fixtures/real. Names and own sites
+# are the same as in data/eval/events.yaml. Copy to config/watchlist.yaml and
+# edit for your own use.
+defaults:
+  index: OMXH25
+  threshold_pct: 5.0
+  window_days: 1        # trading days
+items:
+  - ticker: CTH1V
+    name: Componenta Oyj
+    domains: [componenta.com]
+  - ticker: ELISA
+    name: Elisa Oyj
+    domains: [elisa.fi, elisa.com]
+  - ticker: ESENSE
+    name: Enersense International Oyj
+    domains: [enersense.fi]
+  - ticker: EXEL
+    name: Exel Composites Oyj
+    domains: [exelcomposites.com]
+  - ticker: FORTUM
+    name: Fortum Oyj
+    domains: [fortum.com]
+  - ticker: FRAMERY
+    name: Framery Group Oyj
+    domains: [framery.com]
+  - ticker: HIAB
+    name: Hiab Oyj
+    domains: [hiabgroup.com]
+  - ticker: KNEBV
+    name: KONE Oyj
+    domains: [kone.com]
+  - ticker: NESTE
+    name: Neste Oyj
+    domains: [neste.com]
+  - ticker: PIHLIS
+    name: Pihlajalinna Oyj
+    domains: [pihlajalinna.fi]
+  - ticker: PON1V
+    name: Ponsse Oyj
+    domains: [ponsse.com]
+  - ticker: POSTI
+    name: Posti Group Oyj
+    domains: [posti.com]
+  - ticker: PUUILO
+    name: Puuilo Oyj
+    domains: [puuilo.fi]
+  - ticker: QTCOM
+    name: Qt Group Oyj
+    domains: [qt.io]
+  - ticker: TOKMAN
+    name: Tokmanni Group Oyj
+    domains: [tokmannigroup.com]

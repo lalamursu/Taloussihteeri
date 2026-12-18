@@ -17,6 +17,7 @@ from talossihteeri.trigger import (
 from tests.helpers import TESTCO_DOWN, DictPrices, quiet_logs, synthetic_sources
 
 EXAMPLE = PROJECT_ROOT / "config" / "watchlist.example.yaml"
+REAL_EXAMPLE = PROJECT_ROOT / "config" / "watchlist.real.example.yaml"
 D = dt.date.fromisoformat
 
 
@@ -29,6 +30,18 @@ class WatchlistTests(unittest.TestCase):
         self.assertEqual(by_ticker["TESTCO2"].threshold_pct, 5.0)
         self.assertEqual(by_ticker["TESTCO2"].window_days, 1)
         self.assertEqual(by_ticker["TESTCO2"].index, "TESTIDX")
+
+    def test_real_example_has_price_files(self):
+        wl = load_watchlist(REAL_EXAMPLE)
+        prices = PROJECT_ROOT / "data" / "fixtures" / "real" / "prices"
+        self.assertTrue(wl.items)
+        for item in wl.items:
+            with self.subTest(ticker=item.ticker):
+                self.assertEqual(item.index, "OMXH25")
+                self.assertTrue((prices / f"{item.ticker}.csv").exists())
+                self.assertTrue(item.name)
+                self.assertTrue(item.domains)
+        self.assertTrue((prices / "OMXH25.csv").exists())
 
     def test_invalid_entries_are_all_reported(self):
         data = {

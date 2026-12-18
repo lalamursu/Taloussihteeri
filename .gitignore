@@ -5,6 +5,9 @@ downloads/
 # Run output
 runs/
 
+# Personal watchlist (copy from config/watchlist*.example.yaml)
+config/watchlist.yaml
+
 # Python
 __pycache__/
 *.py[cod]

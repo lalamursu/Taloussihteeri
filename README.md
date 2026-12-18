@@ -131,11 +131,12 @@ search with Tavily inside the evidence window and only on the allowlisted
 sites plus the company's own site (`name` and `domains` in the watchlist
 item). Results without a publish date, dated outside the window or from
 other sites are dropped and logged. The agents read the full page texts;
-the texts stay in `runs/`. For example, with a watchlist of real Helsinki
-stocks and their prices in a fixture set:
+the texts stay in `runs/`. For example, with the example watchlist of real
+Helsinki stocks and their stored prices (this scan date triggers ESENSE, EXEL
+and NESTE; `--event-id` analyses only one of them):
 
 ```bash
-python -m talossihteeri analyze --watchlist config/watchlist.yaml --data data/fixtures/real --as-of 2026-11-20 --evidence web
+python -m talossihteeri analyze --watchlist config/watchlist.real.example.yaml --data data/fixtures/real --as-of 2026-11-20 --event-id NESTE-20261120 --evidence web
 ```
 
 ### eval: run the evaluation set (needs Lehmus)
@@ -212,7 +213,11 @@ push and pull request (`.github/workflows/tests.yml`). No secrets are needed.
 - `data/eval/events.yaml`: evaluation events with labels and, for real
   events, the key evidence (title, date, URL) the team found by hand. The
   agents never see it; it is the ground truth for the evaluation.
-- `config/watchlist.example.yaml`: example watchlist.
+- `config/watchlist.example.yaml`: example watchlist (fictional tickers,
+  synthetic data).
+- `config/watchlist.real.example.yaml`: example watchlist of the real
+  Helsinki stocks that have a price file in `data/fixtures/real/prices/`.
+  Copy either one to `config/watchlist.yaml` (git-ignored) for your own list.
 - `config/web_domains.yaml`: sites web search may use.
 
 ## Repository layout
@@ -221,7 +226,7 @@ push and pull request (`.github/workflows/tests.yml`). No secrets are needed.
 talossihteeri/      the package: CLI, API, trigger, data sources, tools,
                     agents, pipeline, validator, renderer, delivery, eval
 tests/              offline unit and end-to-end tests
-config/             example watchlist, web search domain allowlist
+config/             example watchlists (synthetic, real), web search domain allowlist
 data/               fixtures and evaluation events
 docs/               decision log, agents table, report notes
 ```

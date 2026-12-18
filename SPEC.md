@@ -246,10 +246,11 @@ specific channel and never prints. Rendering (section 8.5) takes an
 README.md                  run instructions (report section 2), short design summary
 SPEC.md                    this document
 .env.example
-.gitignore                 includes .env, runs/, __pycache__/, .venv/
+.gitignore                 includes .env, runs/, config/watchlist.yaml, __pycache__/, .venv/
 requirements.txt           pinned
 config/
   watchlist.example.yaml
+  watchlist.real.example.yaml  real Helsinki stocks with price files
   web_domains.yaml         domain allowlist for web search (section 7.6)
 data/
   fixtures/                stored market data (section 7)
